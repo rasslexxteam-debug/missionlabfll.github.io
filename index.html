@@ -1,0 +1,1734 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MissionLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E4E9E5; --panel:#FBFCFA; --panel2:#F1F4F1; --ink:#15211B; --muted:#5C6B63; --line:#CBD4CE;
+  --accent:#FFD21F; --accent-ink:#15211B; --danger:#C8323C; --focus:#1F6FEB;
+  --code-bg:#F2F5F2; --kw:#8A2BB0; --str:#1C7C3A; --num:#B5560B; --com:#7A8780; --fn:#1F5FBF;
+  --dot-off:#2A3530; --hub:#F4F5F2; --hub-edge:#C9CDC6;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1411; --panel:#161E1A; --panel2:#1C2621; --ink:#E3EAE5; --muted:#93A39A; --line:#2B3832;
+    --accent:#FFD21F; --accent-ink:#15211B; --danger:#FF6B74; --focus:#6EA8FF;
+    --code-bg:#111915; --kw:#D59BF0; --str:#7DD68F; --num:#F2A65A; --com:#7C8C84; --fn:#7FB2FF;
+    --dot-off:#26302B; --hub:#252E29; --hub-edge:#3A4740; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1411; --panel:#161E1A; --panel2:#1C2621; --ink:#E3EAE5; --muted:#93A39A; --line:#2B3832;
+  --accent:#FFD21F; --accent-ink:#15211B; --danger:#FF6B74; --focus:#6EA8FF;
+  --code-bg:#111915; --kw:#D59BF0; --str:#7DD68F; --num:#F2A65A; --com:#7C8C84; --fn:#7FB2FF;
+  --dot-off:#26302B; --hub:#252E29; --hub-edge:#3A4740; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.mark{display:grid;grid-template-columns:repeat(5,4px);gap:2px;padding:5px;background:#15211B;border-radius:7px}
+.mark i{width:4px;height:4px;border-radius:1px;background:var(--dot-off)}
+.mark i.on{background:var(--accent)}
+.proj{border:1px solid transparent;background:transparent;border-radius:8px;padding:5px 8px;font-weight:600;min-width:90px;width:auto;flex:0 1 210px}
+.proj:hover,.proj:focus{border-color:var(--line);background:var(--panel2)}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--panel2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn.primary:hover{filter:brightness(.96)}
+.btn.danger{color:var(--danger)}
+.btn.sm{padding:4px 9px;font-size:13px;border-radius:7px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* layout */
+.app{display:grid;grid-template-columns:200px minmax(0,1fr) 360px;gap:14px;padding:14px;align-items:start}
+@media (max-width:1280px){.app{grid-template-columns:200px minmax(0,1fr)} .inspector{grid-column:1/-1}}
+@media (max-width:760px){.app{grid-template-columns:1fr;padding:10px} .runs{order:2} .stage{order:1} .inspector{order:3}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+
+/* runs column */
+.runs{padding:12px}
+.runs h2{font-size:17px;margin:2px 4px 10px}
+.runlist{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:calc(100vh - 290px);overflow:auto}
+@media (max-width:760px){.runlist{max-height:none}}
+.run{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:8px;border-radius:11px;border:2px solid transparent;background:var(--panel2);cursor:pointer;position:relative}
+.run:hover{border-color:var(--line)}
+.run[aria-current="true"]{border-color:var(--ink);background:var(--panel)}
+.matrix{display:grid;grid-template-columns:repeat(5,6px);gap:2px;padding:6px;background:#1A231F;border-radius:8px}
+.matrix i{width:6px;height:6px;border-radius:1.5px;background:#2C3832}
+.run .meta{min-width:0;display:grid;gap:1px;padding-right:30px}
+.run .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.run .sub{font-size:12.5px;color:var(--muted)}
+.run .tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.tag{font-size:11px;font-weight:600;padding:1px 5px;border-radius:5px;background:var(--bg);color:var(--muted)}
+.run .ord{position:absolute;right:6px;top:6px;display:none;gap:2px}
+.run[aria-current="true"] .ord{display:flex}
+.ord button{border:0;background:transparent;cursor:pointer;color:var(--muted);padding:0 3px;font-size:13px}
+.ord button:hover{color:var(--ink)}
+.runs .actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.hubhint{margin:12px 4px 0;font-size:12.5px;color:var(--muted)}
+
+/* stage */
+.stage{padding:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:6px 11px;cursor:pointer;font-size:14px;font-weight:500}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:14px;cursor:pointer;user-select:none}
+.coords{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#wrap{position:relative;border-radius:10px;overflow:hidden;background:#111}
+canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);margin:8px 2px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{flex:none}
+.hint{font-size:13px;color:var(--muted);margin:6px 2px 0}
+
+/* inspector */
+.inspector{padding:0;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line);background:var(--panel2)}
+.tabs button{flex:1;border:0;background:transparent;padding:11px 6px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);border-bottom:3px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);background:var(--panel)}
+.pane{display:none;padding:14px}
+.pane.on{display:block}
+.pane h3{font-size:16px;margin:4px 0 8px}
+.pane h3.mt{margin-top:18px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.field{display:grid;gap:3px;font-size:12.5px;color:var(--muted)}
+.field input,.field select{font-size:14px;color:var(--ink)}
+input[type=text],input[type=number],select{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px;min-width:0}
+input[type=number]{width:84px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.grid3 input,.grid2 input,.grid2 select{width:100%}
+.note{font-size:13px;color:var(--muted);margin:6px 0}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:24px;height:24px;border-radius:7px;border:2px solid transparent;cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--panel)}
+
+.steps{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:7px 8px;border-radius:9px;cursor:pointer;border:1px solid transparent}
+.step:hover{background:var(--panel2)}
+.step[aria-current="true"]{border-color:var(--ink);background:var(--panel2)}
+.step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#15211B}
+.step .t{font-size:14px;display:block}
+.step .d{font-size:12.5px;color:var(--muted);display:block}
+.empty{border:1.5px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--muted);font-size:14px}
+.editor{margin-top:12px;padding:12px;border-radius:12px;background:var(--panel2)}
+.editor h3{margin-top:0}
+.act{display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px;border-radius:9px;background:var(--panel);border:1px solid var(--line);margin-top:6px}
+.act .grid2{grid-column:1/-1}
+.act .x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;padding:0 4px}
+.act .x:hover{color:var(--danger)}
+
+/* motors */
+.hubports{display:grid;grid-template-columns:1fr 64px 1fr;gap:10px;align-items:center;margin:6px 0 4px}
+.portcol{display:grid;gap:8px}
+.port{border:1px solid var(--line);border-radius:10px;padding:7px;background:var(--panel2);display:grid;gap:5px}
+.port .pl{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;white-space:nowrap}
+.port .pl b{width:22px;height:22px;border-radius:6px;background:var(--ink);color:var(--panel);display:grid;place-items:center;font-size:12px}
+.port select,.port input{width:100%;font-size:13px;padding:4px 6px}
+.port.drive{border-color:var(--ink)}
+.port.att{border-color:#E3A600}
+.port.sens{border-color:#1FA5D6}
+.minihub{height:150px;border-radius:16px;background:var(--hub);border:2px solid var(--hub-edge);display:grid;place-items:center}
+.minihub .matrix{grid-template-columns:repeat(5,7px)}
+.minihub .matrix i{width:7px;height:7px}
+
+/* missions */
+.mlist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.mitem{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:6px;border-radius:9px}
+.mitem:hover{background:var(--panel2)}
+.mitem.hot{background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent)}
+.mnum{width:30px;height:30px;border-radius:50%;background:#fff;color:#15211B;border:2.5px solid #15211B;display:grid;place-items:center;font-weight:800;font-size:12.5px;font-family:"Bricolage Grotesque",sans-serif}
+.mitem .t{font-weight:600;font-size:14px}
+.mitem .d{font-size:12.5px;color:var(--muted)}
+.mitem select{font-size:13px;padding:3px 5px}
+.mctl{display:flex;align-items:center;gap:6px}
+.eye{border:1px solid var(--line);background:var(--panel);border-radius:8px;width:32px;height:30px;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.eye[aria-pressed="false"]{color:var(--muted);background:var(--panel2)}
+
+/* hub tab */
+.flow{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px;counter-reset:s}
+.flow li{display:grid;grid-template-columns:30px 1fr;gap:10px;counter-increment:s}
+.flow li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--panel);display:grid;place-items:center;font-weight:700;font-size:14px}
+.flow li.done::before{content:"✓";background:#2E9E5B;color:#fff}
+.flow b{display:block}
+.flow p{margin:2px 0 6px;font-size:13.5px;color:var(--muted)}
+.vhub{display:grid;justify-items:center;gap:10px;padding:16px;border-radius:22px;background:var(--hub);border:2px solid var(--hub-edge);width:210px;margin:10px auto}
+.vhub .matrix{grid-template-columns:repeat(5,14px);gap:5px;padding:12px;border-radius:12px}
+.vhub .matrix i{width:14px;height:14px;border-radius:3px}
+.vhub .btns{display:flex;align-items:center;gap:10px}
+.vhub .side{width:38px;height:30px;border-radius:9px;border:1px solid var(--hub-edge);background:var(--panel);cursor:pointer;font-size:14px}
+.vhub .center{width:44px;height:44px;border-radius:50%;border:4px solid #999;background:var(--panel);cursor:default}
+.vhub .cap{font-size:12.5px;color:var(--muted);text-align:center}
+pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.5 "JetBrains Mono",ui-monospace,Consolas,monospace;max-height:420px;overflow:auto;white-space:pre;margin:8px 0 0}
+.code .k{color:var(--kw);font-weight:600}.code .s{color:var(--str)}.code .nu{color:var(--num)}.code .c{color:var(--com);font-style:italic}.code .f{color:var(--fn)}
+.warn{border:1px solid var(--danger);color:var(--danger);border-radius:9px;padding:8px 10px;font-size:13.5px;margin:8px 0}
+a{color:var(--focus)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--panel);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+[hidden]{display:none!important}
+.chip{display:inline-flex;align-items:center;gap:7px}
+.chip .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.chip.on .dot{background:#2E9E5B;box-shadow:0 0 0 3px rgba(46,158,91,.2)}
+.chip.busy .dot{background:var(--accent)}
+.conn{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2);display:grid;gap:8px}
+.conn .big{display:flex;align-items:center;gap:10px;font-weight:600}
+.conn .big .dot{width:12px;height:12px;border-radius:50%;background:var(--muted);flex:none}
+.conn.on .big .dot{background:#2E9E5B}
+.conn .meta{font-size:13px;color:var(--muted)}
+.bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .15s}
+.slots{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}
+.slot{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:9px;background:var(--panel2)}
+.slot .sn{font:700 12px Figtree,sans-serif;color:var(--muted);width:44px}
+.slot .st{font-size:12.5px;color:var(--muted)}
+.slot .st.ok{color:#2E9E5B}.slot .st.old{color:#C07A00}
+.slot .nm{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+pre.console{background:#0F1513;color:#CFE3D6;border-radius:10px;padding:9px 10px;font:12px/1.5 "JetBrains Mono",ui-monospace,monospace;max-height:180px;min-height:60px;overflow:auto;white-space:pre-wrap;margin:6px 0 0}
+pre.console .err{color:#FF8A8A}
+pre.console .dim{color:#7C8C84}
+details.setup{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+details.setup summary{cursor:pointer;font-weight:600}
+.run .go{position:absolute;right:6px;bottom:6px;border:0;border-radius:8px;background:var(--ink);color:var(--panel);width:30px;height:26px;cursor:pointer;font-size:12px}
+.run .go.stop{background:var(--danger);color:#fff}
+.run .up{width:7px;height:7px;border-radius:50%;display:inline-block;margin-left:5px;vertical-align:1px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ---------- shell ---------- */
+button.brand{border:0;background:transparent;padding:2px 4px;border-radius:10px;cursor:pointer;color:inherit}
+button.brand:hover{background:var(--panel2)}
+.modesw button{font-weight:600}
+.iconbtn{width:38px;height:36px;justify-content:center;padding:0}
+.home{min-height:calc(100vh - 64px);display:grid;place-items:center;padding:28px 16px 40px}
+.home-in{width:min(980px,100%);display:grid;gap:18px;justify-items:center;text-align:center}
+.hero-mark{display:grid;grid-template-columns:repeat(5,18px);gap:6px;padding:16px;background:#15211B;border-radius:22px;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
+.hero-mark i{width:18px;height:18px;border-radius:4px;background:#26302B}
+.hero-mark i.on{background:var(--accent);box-shadow:0 0 12px rgba(255,210,31,.6)}
+@media (prefers-reduced-motion:no-preference){.hero-mark i.on{animation:pix .5s both}}
+@keyframes pix{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.home-title{font-size:clamp(38px,6vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.home-sub{margin:0;font-size:18px;color:var(--muted)}
+.home-q{margin:14px 0 0;font-weight:600;font-size:16px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:100%}
+@media (max-width:900px){.modes{grid-template-columns:1fr}}
+.modecard{display:grid;gap:8px;align-content:start;text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:20px;padding:16px 16px 20px;cursor:pointer;color:inherit;transition:border-color .15s,transform .15s}
+.modecard:hover{border-color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.modecard:hover{transform:translateY(-2px)}}
+.modecard svg{width:100%;height:auto;border-radius:12px;display:block}
+.modecard b{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:24px;font-weight:800;letter-spacing:-.01em}
+.modecard span{color:var(--muted);font-size:15px}
+.home-foot{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:13.5px;margin-top:6px}
+.modal{position:fixed;inset:0;background:rgba(8,12,10,.45);display:grid;place-items:center;z-index:40;padding:16px}
+.modal[hidden]{display:none!important}
+.modal-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px;width:min(440px,100%);display:grid;gap:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.modal-card h2{font-size:22px}
+.modal-card h3{font-size:15px;margin:8px 0 0;color:var(--muted);font-family:Figtree,sans-serif;font-weight:600}
+.modal-card .seg{width:100%}
+.modal-card .seg button{flex:1;padding:9px 8px}
+.row.end{justify-content:flex-end;margin-top:10px}
+/* ---------- blocks app ---------- */
+.bkapp{display:grid;grid-template-columns:330px minmax(0,1fr) 360px;gap:14px;padding:14px;align-items:start}
+@media (max-width:1280px){.bkapp{grid-template-columns:300px minmax(0,1fr)} .bkside{grid-column:1/-1}}
+@media (max-width:760px){.bkapp{grid-template-columns:1fr;padding:10px}}
+.bkpal{display:grid;grid-template-columns:78px 1fr;height:calc(100vh - 92px);min-height:420px;overflow:hidden;position:sticky;top:10px}
+.bkcats{display:flex;flex-direction:column;gap:2px;padding:6px 4px;border-right:1px solid var(--line);overflow:auto;background:var(--panel2)}
+.cat{border:0;background:transparent;display:grid;justify-items:center;gap:3px;padding:7px 2px;border-radius:10px;cursor:pointer;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.15;text-align:center}
+.cat .dot{width:24px;height:24px;border-radius:50%;border:2px solid rgba(0,0,0,.12)}
+.cat.on,.cat:hover{background:var(--panel);color:var(--ink)}
+.bkfly{overflow:auto;padding:4px 12px 40px;scroll-behavior:auto}
+.flysec h4{font-family:"Bricolage Grotesque",sans-serif;font-size:16px;margin:16px 0 8px;font-weight:700}
+.flyitem{margin:0 0 10px}
+.flyitem .blk{cursor:grab}
+.mkvar{display:flex;gap:6px;margin:0 0 10px}
+.mkvar input{flex:1;min-width:0}
+.varlist{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+.varchip{display:inline-flex;align-items:center;gap:4px;background:#F07B12;color:#fff;border-radius:999px;padding:2px 4px 2px 10px;font-size:13px;font-weight:600}
+.varchip button{border:0;background:rgba(0,0,0,.18);color:#fff;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:10px;line-height:1}
+.bkstage{padding:10px;min-width:0}
+.bkwrap{position:relative}
+.bkfield{margin:0 0 10px}
+.bkmapwrap{border-radius:10px;overflow:hidden;background:#111}
+.bkmapwrap canvas{display:block;width:100%}
+#bkFieldBtn[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.bkstage.withfield .bkws{height:calc(100vh - 150px - var(--fieldh, 0px))}
+.bkws{position:relative;height:calc(100vh - 150px);min-height:420px;overflow:auto;border-radius:12px;background-color:var(--panel2);background-image:radial-gradient(var(--line) 1.2px,transparent 1.3px);background-size:22px 22px;touch-action:none}
+.bksizer{position:relative}
+.bkcanvas{position:absolute;left:0;top:0;transform-origin:0 0}
+.bkempty{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);max-width:380px;text-align:center;color:var(--muted);pointer-events:none;margin:0}
+.bkmarker{position:absolute;width:120px;height:6px;border-radius:3px;background:rgba(0,0,0,.35);pointer-events:none;z-index:5}
+.bkside{padding:0;overflow:hidden}
+#bkSideBody .pane{display:none;padding:14px}
+#bkSideBody .pane.on{display:block}
+#bkCode{max-height:calc(100vh - 260px)}
+.script{position:absolute}
+.stack{display:flex;flex-direction:column;align-items:flex-start}
+.blk{--c:#888;--ink:#fff;background:var(--c);color:var(--ink);font:600 13.5px/1.2 Figtree,system-ui,sans-serif;position:relative;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.blk .row{display:flex;align-items:center;gap:6px;white-space:nowrap;min-height:28px;flex-wrap:nowrap;margin:0}
+.blk .t{white-space:nowrap}
+.blk .row>*{flex-shrink:0}
+.blk.cmd,.blk.hat,.blk.c,.blk.e{display:flex;flex-direction:column;padding:6px 12px;border-radius:7px;min-width:80px;margin-bottom:0}
+.stack>.blk+.blk{margin-top:-1px}
+.blk.cmd::after,.blk.c::after,.blk.e::after{content:"";position:absolute;left:18px;bottom:-7px;width:26px;height:8px;background:var(--c);border-radius:0 0 6px 6px;z-index:1;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.blk.capb::after{display:none}
+.blk.hat{border-radius:22px 22px 7px 7px;padding-top:12px;min-width:150px}
+.blk.hat::after{content:"";position:absolute;left:18px;bottom:-7px;width:26px;height:8px;background:var(--c);border-radius:0 0 6px 6px;z-index:1}
+.blk.c,.blk.e{padding-bottom:0;padding-right:0}
+.blk .mouth{margin:4px 0 0 4px;min-height:30px;min-width:110px;background:var(--panel2);border-radius:6px 0 0 6px;padding:2px 0 8px;position:relative}
+.flyitem .blk .mouth{background:var(--panel)}
+.blk .mouth>.stack{min-height:26px}
+.blk .foot{height:14px;margin:0 0 0 -12px;width:calc(100% + 12px)}
+.blk.e>.row:nth-of-type(2){margin-top:2px}
+.blk.rep,.blk.bool{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;min-height:28px;vertical-align:middle}
+.blk.bool{border-radius:4px;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);padding:3px 18px}
+.slot{display:inline-flex;align-items:center;border-radius:999px;transition:box-shadow .1s}
+.slot.hot{box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(0,0,0,.4)}
+.blk input.inp{-webkit-appearance:none;appearance:none;color-scheme:light;box-shadow:none;border:0;border-radius:999px;background:#fff;color:#1d2a23;font:600 13px/1 Figtree,sans-serif;padding:5px 8px;text-align:center;min-width:24px;outline:none}
+.blk input.inp:focus{box-shadow:0 0 0 2px var(--focus)}
+.blk .k-s input.inp{border-radius:5px}
+.hexempty{display:inline-block;width:40px;height:22px;background:rgba(0,0,0,.22);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+.dd{border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.16);color:inherit;border-radius:999px;font:600 13px Figtree,sans-serif;padding:3px 6px;max-width:220px;cursor:pointer}
+.dd option{color:#1d2a23;background:#fff}
+.bkghost{position:fixed;z-index:50;pointer-events:none;transform-origin:0 0;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3));opacity:.95}
+.ctxmenu{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;display:grid;box-shadow:0 12px 30px -10px rgba(0,0,0,.35)}
+.ctxmenu[hidden]{display:none!important}
+.ctxmenu button{border:0;background:transparent;text-align:left;padding:7px 12px;border-radius:7px;cursor:pointer;font-size:14px}
+.ctxmenu button:hover{background:var(--panel2)}
+.simrow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.simchart{flex:1 1 260px;max-width:100%;height:auto;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+.simchart .st{font:600 11px system-ui,sans-serif;fill:var(--ink)}
+.simchart .yl{font:10px system-ui,sans-serif;fill:var(--muted);text-anchor:end}
+.simchart .xl{font:10px system-ui,sans-serif;fill:var(--muted);text-anchor:middle}
+.simchart .gl{stroke:var(--line);stroke-width:1}
+.simchart .band{fill:#0FA37A;opacity:.14}
+.simchart polyline{fill:none;stroke:#0FA37A;stroke-width:2;stroke-linejoin:round}
+.simchart polyline.s2{stroke-dasharray:5 3;stroke-width:1.5;opacity:.8}
+.simchart polyline.s3{stroke-dasharray:1.5 2.5;stroke-width:1.5;opacity:.8}
+table.simstats th{width:auto;white-space:nowrap}
+table.gains{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
+table.gains th{text-align:left;font:600 13px "JetBrains Mono",monospace;padding:5px 6px;width:60px}
+table.gains td{padding:5px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.gains tr:first-child td{border-top:0}
+table.gains td:last-child{color:var(--muted)}
+table.gains input{width:100%;max-width:120px;font:inherit;font-variant-numeric:tabular-nums}
+.gainhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gainhead h3{margin-right:auto}
+.step .acts{color:var(--ink);opacity:.8}
+.quickadd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0;padding:8px;border-radius:10px;background:var(--panel2);font-size:13px;color:var(--muted)}
+.supbtn{position:relative}
+.supbtn[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.supbtn .badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.supbtn .badge:empty{min-width:10px;width:10px;height:10px;top:-3px;right:-3px}
+@media (max-width:760px){.supbtn span:not(.badge){display:none}}
+.announce{padding:9px 16px;background:#1F6FEB;color:#fff;font-weight:600;font-size:14px;text-align:center}
+.announce[data-tone="warn"]{background:#C07A00}
+.supapp{padding:14px;display:grid;justify-items:center}
+.supcard{width:min(980px,100%);padding:16px}
+.suphead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.suphead>div:first-child{flex:1}
+.suphead h2{font-size:22px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:4px}
+.pill.on{background:#DDF3E5;color:#1D6B3B}.pill.off{background:var(--panel2);color:var(--muted)}
+.pill.sm{font-size:11px;padding:1px 6px}
+.faq{margin-bottom:12px}
+.faq h3{font-size:15px;margin:0 0 6px}
+.faq details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 6px;background:var(--panel2)}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{margin:6px 0 2px;white-space:pre-wrap}
+.chat{display:flex;flex-direction:column;min-width:0}
+.log{height:min(56vh,520px);overflow:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2);display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;display:grid;gap:2px}
+.msg.me{align-self:flex-end;justify-items:end}
+.msg .bub{padding:8px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me .bub{background:var(--ink);color:var(--panel);border-color:transparent}
+.msg.staff.them .bub{background:#FFF4C2;color:#3B2C00;border-color:#F0D97A}
+.mmeta{font-size:11.5px;color:var(--muted)}
+.composer{display:flex;gap:8px;margin-top:8px;align-items:flex-end}
+.composer textarea{flex:1;min-width:0;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel);font:inherit;color:inherit}
+.inbox{display:grid;grid-template-columns:280px minmax(0,1fr);gap:12px}
+@media (max-width:760px){.inbox{grid-template-columns:1fr}}
+.thlist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;max-height:min(62vh,600px);overflow:auto}
+.th{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.th:hover,.th.on{background:var(--panel2)}
+.th .tn{font-weight:600}.th .tt{font-size:12px;color:var(--muted)}
+.th .tl{grid-column:1/-1;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dotnew{position:absolute;left:3px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--danger)}
+.login{max-width:420px;padding:16px;display:grid;gap:8px}
+.login .err{color:var(--danger);margin:0;font-size:13.5px;min-height:1em}
+.siteform{display:grid;gap:10px;max-width:720px}
+.siteform input[type=text],.siteform textarea,.siteform select{width:100%;font:inherit;color:var(--ink)}
+.siteform textarea,.faqrow textarea{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel);resize:vertical}
+.faqrow{display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.faqrow textarea{grid-column:1/2}
+.faqrow .x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;grid-row:1/3;grid-column:2}
+.note.linked{background:var(--panel2);border-left:3px solid #FF4FB8;padding:8px 10px;border-radius:8px}
+.batt{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px}
+.batt .bb{width:38px;height:14px;border:2px solid currentColor;border-radius:3px;padding:1px;display:inline-block;position:relative}
+.batt .bb i{display:block;height:100%;background:#2fb34f;border-radius:1px}
+.batt.low .bb i{background:#e5484d}
+.bkerr{outline:3px solid #e5484d;outline-offset:2px;border-radius:6px;animation:bkerrp 1s ease-in-out 3}
+@keyframes bkerrp{50%{outline-color:transparent}}
+.console .dim{opacity:.6}
+.rcheck{border:1px solid var(--line,#d9ded9);border-radius:12px;padding:12px;margin:8px 0 4px}
+.rcheck .rc{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#e3e7e3)}
+.rcheck .rc:first-of-type{border-top:0}
+.rcheck .rc b{display:block}
+.rcheck .rc .res{grid-column:1/-1;font-size:13px}
+.rcheck .ok{color:#1f8a3a}
+.rcheck .ask{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.tw .twhead{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.tw .twdots{display:inline-flex;gap:5px;margin-left:auto}
+.tw .twdots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--line,#cfd5cf);display:block}
+.tw .twdots i.did{background:#1f8a3a;border-color:#1f8a3a}
+.tw .twdots i.now{border-color:#1f8a3a}
+.tw .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tw .twq{margin:10px 0}
+.tw .twqt{display:block;font-weight:600;margin-bottom:5px}
+.tw .twopts{display:flex;flex-wrap:wrap;gap:6px}
+.tw .twopts .btn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tw .res{margin:6px 0;font-size:13px}
+.tw tr.twbest td{font-weight:700;color:#1f8a3a}
+.tw .twtab{overflow-x:auto}
+.tw .twmt{margin:8px 0 2px;font-size:13px}
+.tw ul.twmoved{margin:0 0 6px;padding-left:18px;font-size:13px}
+.tw ul.twmoved li{margin:1px 0}
+.tw .twreal{margin-top:6px}
+.tw .twreal input{width:110px}
+.tw .twh{font-size:14px;margin:10px 0 4px}
+.tw table.twdiag td{font-size:12.5px;vertical-align:top;white-space:normal}
+.tw table.twdiag td:last-child{color:var(--muted)}
+.tw table.twdiag .num{font-variant-numeric:tabular-nums;color:var(--danger);font-weight:600}
+.tw details{margin:8px 0}
+.tw details summary{cursor:pointer;font-weight:600;font-size:13px}
+.tw .twgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:6px}
+.tw svg.twch{width:100%;height:auto;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+.twch .tt{font:600 11px system-ui,sans-serif;fill:var(--ink)}
+.twch .yl{font:9px system-ui,sans-serif;fill:var(--muted);text-anchor:end}
+.twch .xl{font:9px system-ui,sans-serif;fill:var(--muted)}
+.twch .ax{stroke:var(--line);stroke-width:1}
+.twch .band{fill:#0FA37A;opacity:.18}
+.twch .bad{fill:#E5484D;opacity:.13}
+.twch .stop{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.twch polyline{fill:none;stroke-width:1.6;stroke-linejoin:round}
+.twch .hd{stroke:#1F6FEB;stroke-width:2}
+.twch .wl{stroke:#0FA37A;opacity:.85}
+.twch .wr{stroke:#E3A600;opacity:.85}
+.tw .twleg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:var(--muted);margin:6px 0 0}
+.tw .twleg .lg{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:-6px}
+.tw .twleg .lg.hd{background:#1F6FEB}.tw .twleg .lg.wl{background:#0FA37A}.tw .twleg .lg.wr{background:#E3A600}
+.tw .twleg .lg.band{background:#0FA37A;opacity:.35}.tw .twleg .lg.bad{background:#E5484D;opacity:.35}
+.tw .vbar{display:grid;grid-template-columns:150px 1fr 40px;gap:6px;align-items:center;font-size:12px;margin:3px 0}
+.tw .vbar i{display:block;height:9px;border-radius:3px;background:#E3A600}
+.tw .vbar b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.tw .twauto{display:flex;gap:6px;align-items:flex-start;margin:6px 0;font-size:13px}
+.tw .twtab table{font-size:12px;width:100%}
+.tw .twtab th,.tw .twtab td{padding:4px 5px;white-space:nowrap}
+.sensread{grid-column:1/-1;font-size:13px;font-variant-numeric:tabular-nums}
+.sensread td,.sensread th{padding:2px 8px 2px 0;text-align:left}
+
+/* ===== MissionLab extras ===== */
+.top{gap:10px}
+.top>.btn{padding:7px 10px}
+@media (max-width:1500px){#xkitBtn .xn{display:none}}
+@media (max-width:1460px){#xkitBtn>span:not([aria-hidden]){display:none}}
+.xrt{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.xrt th,.xrt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-family:Figtree,sans-serif;white-space:nowrap}
+.xrt th{font-weight:600;white-space:normal}
+
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn .xn{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.xkit .xkitcard{width:min(1040px,100%);max-height:calc(100vh - 32px);grid-template-rows:auto auto 1fr;padding:16px 18px;gap:8px}
+.xkhead{display:flex;align-items:center;justify-content:space-between}
+.xtabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.xtabs button{border:1px solid transparent;background:transparent;border-radius:8px;padding:7px 11px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer}
+.xtabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.xtabs button:hover{border-color:var(--line)}
+.xbody{overflow:auto;min-height:0;padding:4px 2px 8px}
+.xbody h3{font-size:16px;margin:4px 0 8px}
+.xbody h3.mt{margin-top:18px}
+.xsum{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}
+.xsum>div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;display:grid;min-width:130px}
+.xsum small{color:var(--muted);font-size:12px}
+.xsum b{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.xbad{color:var(--danger)!important}
+.xbar{position:relative;height:30px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);margin:6px 0 4px;overflow:hidden}
+.xseg{position:absolute;top:3px;bottom:3px;border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#15211B;min-width:2px;overflow:hidden}
+.xlim{position:absolute;top:0;bottom:0;width:2px;background:var(--danger)}
+.xinl{display:inline-grid;min-width:170px}
+.xinl input,.xinl select{padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}
+.xrt th{text-align:left}
+.xscroll{overflow:auto;border:1px solid var(--line);border-radius:10px}
+.xscore{width:100%;border-collapse:collapse;font-size:13.5px}
+.xscore th,.xscore td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.xscore thead th{background:var(--panel2);font-size:12px;color:var(--muted);position:sticky;top:0}
+.xscore tbody th{font-weight:600;min-width:150px}
+.xmn{display:inline-block;background:var(--ink);color:var(--panel);border-radius:5px;padding:0 5px;font-size:11.5px;margin-right:4px}
+.xit{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0}
+.xctl{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.xctl input[type=number]{width:56px;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.xctl select,.xscore select{padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:180px}
+.xctl input[type=checkbox]{width:18px;height:18px}
+input.xpts{width:52px!important;border-style:dashed!important}
+.xp{white-space:nowrap}.xp b{font-size:16px}.xp small{color:var(--muted)}
+.xempty{border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);margin:8px 0}
+.xlist{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.xlist li{border:1px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.xlist li>div:first-child{display:grid;gap:2px;flex:1;min-width:220px}
+.xlist small{color:var(--muted)}
+.xbody input[type=text],.xmatch input[type=text],.xmatch textarea{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;min-width:240px;flex:1}
+.xdiff{background:var(--panel2);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:13px}
+.xdiff ul{margin:4px 0 0 18px;padding:0}
+.xlink{width:100%;min-height:70px;font-family:"JetBrains Mono",monospace;font-size:11.5px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--code-bg);color:var(--ink);word-break:break-all}
+.xqrbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.xqrbox canvas{width:min(320px,100%);height:auto;image-rendering:pixelated;border-radius:8px;border:1px solid var(--line)}
+.xach{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.xa{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:3px;opacity:.55;filter:grayscale(1)}
+.xa.got{opacity:1;filter:none;background:linear-gradient(160deg,rgba(255,210,31,.18),transparent 60%)}
+.xai{font-size:28px}.xa small{color:var(--muted);font-size:12.5px}.xwhen{font-size:11.5px!important}
+.xcharts{display:grid;gap:12px;margin-top:8px}
+.xcharts canvas{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.xmeas{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:9px 12px;margin:10px 0;background:var(--panel2)}
+.xrt1{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.xmbar{margin:8px 0 4px;cursor:pointer;padding:6px 8px;border-radius:9px;border:1px solid var(--line)}
+.xmbar:hover{background:var(--panel2)}
+.xmb{height:8px;background:var(--panel2);border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.xmb span{display:block;height:100%;background:#3BE07A}
+.xmb span.xbad{background:var(--danger)}
+.xmbar small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* 3D view */
+.x3stage{position:relative;transform-origin:50% 55%;transition:transform .35s ease;transform-style:preserve-3d}
+#wrap.x3d{perspective:1500px;overflow:hidden;padding:24px 0}
+#wrap.x3d canvas{pointer-events:none}
+.x3bot{position:absolute;display:none;transform-style:preserve-3d;pointer-events:none}
+.x3bot .f{position:absolute;display:block;background:color-mix(in srgb,var(--c) 70%,#15211B);border:1px solid rgba(0,0,0,.35)}
+.x3bot .top{left:0;top:0;width:var(--L);height:var(--W);transform:translateZ(var(--h));background:color-mix(in srgb,var(--c) 85%,#fff)}
+.x3bot .fr,.x3bot .bk{width:var(--h);height:var(--W);left:calc((var(--L) - var(--h)) / 2);top:0}
+.x3bot .fr{transform:translateX(calc(var(--L) / 2)) translateZ(calc(var(--h) / 2)) rotateY(90deg);background:#FFD21F}
+.x3bot .bk{transform:translateX(calc(var(--L) / -2)) translateZ(calc(var(--h) / 2)) rotateY(-90deg)}
+.x3bot .lt,.x3bot .rt{width:var(--L);height:var(--h);left:0;top:calc((var(--W) - var(--h)) / 2)}
+.x3bot .lt{transform:translateY(calc(var(--W) / -2)) translateZ(calc(var(--h) / 2)) rotateX(90deg)}
+.x3bot .rt{transform:translateY(calc(var(--W) / 2)) translateZ(calc(var(--h) / 2)) rotateX(-90deg)}
+#x3dBtn[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.x3ctl{display:inline-flex;gap:10px;align-items:center}
+.x3ctl input[type=range]{width:90px}
+/* match-day screen */
+.xmatch{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px));gap:10px;overflow:auto}
+.xmtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.xmclock{display:grid;justify-items:center}
+.xmtime{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:clamp(44px,9vw,92px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.xmpace{font-size:16px;color:var(--muted);min-height:20px}
+.xmbody{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;overflow:auto}
+.xmhead{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.xmhead h2{font-size:clamp(26px,4vw,42px);line-height:1.1}
+.xmhead p{font-size:18px;color:var(--muted);margin:4px 0 0}
+.matrix.big{transform:scale(1.6);transform-origin:left center;margin-right:30px}
+.xmgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
+@media (max-width:820px){.xmgrid{grid-template-columns:1fr}}
+.xmgrid canvas{width:100%;border-radius:12px;border:1px solid var(--line)}
+.xmbig{font-size:20px;font-weight:600;margin:10px 0 4px}
+.xmmis{font-size:16px;color:var(--muted)}
+.xmgrid h3{font-size:20px;margin:0 0 8px}
+.xmcheck{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:6px}
+.xmcheck li{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:19px}
+.xmcheck label{display:flex;gap:12px;align-items:center;cursor:pointer;flex:1}
+.xmcheck input{width:28px;height:28px;accent-color:#2FA35A}
+.xmcheck li:has(input:checked){background:rgba(59,224,122,.14)}
+.xdel{border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:4px 8px;border-radius:6px}
+.xdel:hover{background:var(--panel2)}
+.xmatch textarea{width:100%;font-size:17px;min-height:96px;resize:vertical}
+.xmnav{display:flex;justify-content:space-between;gap:10px}
+.xmnav .btn{font-size:18px;padding:12px 20px}
+.xmtop .btn{font-size:16px;padding:10px 16px}
+@media (prefers-reduced-motion:reduce){.x3stage{transition:none}}
+
+/* field check */
+.fieldguide{margin:8px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.fieldguide summary{cursor:pointer;padding:8px 10px}
+.fg-body{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:0 10px 10px}
+.fieldsvg{width:100%;max-width:440px;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+.fieldsvg text{font-family:Figtree,system-ui,sans-serif}
+.fg-line{stroke:#F5B700;stroke-width:6;opacity:.95}
+.fg-tick{stroke:#F5B700;stroke-width:7;stroke-linecap:round}
+.fg-wall{stroke:#F5B700;stroke-width:5;opacity:.9}
+.fg-dim{stroke:#1d1d1b;stroke-width:2;stroke-dasharray:6 5}
+.fg-arrowhead{fill:none;stroke:#1d1d1b;stroke-width:2.5}
+.fg-robot{fill:rgba(60,64,72,.82);stroke:#1d1d1b;stroke-width:2}
+.fg-wheel{fill:#2a2a2a}
+.fg-key{fill:#F5B700;stroke:#1d1d1b;stroke-width:1.5}
+.fg-dot{fill:#d62828;stroke:#fff;stroke-width:1.5}
+.fg-front{fill:none;stroke:#fff;stroke-width:3}
+.fg-t{font-size:14px;font-weight:600;fill:#1d1d1b;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.fg-in{fill:#fff;stroke:none}
+.fg-b{font-size:15px;font-weight:700}
+.fg-steps{margin:0;padding-left:20px;font-size:13.5px;display:grid;gap:4px}
+.fieldask{border:2px solid var(--accent);border-radius:10px;padding:8px 10px;margin:8px 0}
+.fieldask p{margin:4px 0}
+.setupcard{border:2px solid var(--accent);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:var(--panel)}
+.setupcard h3{margin:0 0 4px}
+.setuprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}
+.setuprow:first-of-type{border-top:0}
+.setuprow .st{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;border:2px solid var(--line);font-size:13px;flex:none}
+.setuprow .st.ok{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.setuprow b{flex:1;min-width:140px}
+
+/* ===== Intro / Welcome Guide styles ===== */
+.intro-overlay{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;display:none}
+.intro-overlay.on{display:block}
+.intro-overlay .wrap{width:min(1120px,100%);margin:0 auto;padding:28px 18px 60px;display:grid;gap:28px}
+.intro-overlay .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.intro-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+.intro-top .brand{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:2px 4px;cursor:pointer;color:inherit}
+.intro-top .brand h1{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:0}
+.intro-overlay .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:24px;align-items:center;padding:30px 28px;border-radius:22px;background:var(--panel);border:1px solid var(--line);position:relative;overflow:hidden}
+@media (max-width:860px){.intro-overlay .hero{grid-template-columns:1fr;padding:22px 18px}}
+.welcome-pill{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:700;letter-spacing:.01em;width:max-content;margin-bottom:12px}
+.welcome-pill .pulse{width:8px;height:8px;border-radius:50%;background:#2E9E5B;box-shadow:0 0 0 3px rgba(46,158,91,.22)}
+.intro-overlay .hero h2{font-size:clamp(32px,4.8vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-bottom:12px}
+.intro-overlay .hero .lead{font-size:17.5px;color:var(--muted);margin:0 0 18px;max-width:58ch}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+@media (max-width:540px){.hero-stats{grid-template-columns:1fr}}
+.hstat{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.hstat b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:21px;line-height:1.15}
+.hstat span{font-size:12.5px;color:var(--muted)}
+.hero-visual{background:#15211B;color:#E3EAE5;border-radius:18px;padding:18px;display:grid;gap:14px;border:1px solid #2B3832;box-shadow:0 20px 44px -22px rgba(0,0,0,.45)}
+.hv-top{display:flex;align-items:center;gap:12px}
+.intro-overlay .hero-mark{display:grid;grid-template-columns:repeat(5,12px);gap:4px;padding:10px;background:#0E1411;border-radius:12px;border:1px solid #2B3832;flex:none}
+.intro-overlay .hero-mark i{width:12px;height:12px;border-radius:3px;background:#26302B;transition:background .2s}
+.intro-overlay .hero-mark i.on{background:var(--accent);box-shadow:0 0 10px rgba(255,210,31,.55)}
+.hv-title{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:18px;line-height:1.15}
+.hv-sub{font-size:13px;color:#93A39A;margin-top:2px}
+.hv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.hv-chip{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:#1C2621;border:1px solid #2B3832;color:#E3EAE5}
+.hv-chip.hi{background:rgba(255,210,31,.16);border-color:rgba(255,210,31,.45);color:#FFD21F}
+.hv-svg{width:100%;height:auto;border-radius:12px;display:block;border:1px solid #2B3832}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head h3{font-size:clamp(22px,3vw,29px);font-weight:800;letter-spacing:-.02em}
+.sec-head p{margin:4px 0 0;color:var(--muted);max-width:66ch}
+.audience{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.audience{grid-template-columns:1fr}}
+.aud-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:8px;align-content:start}
+.aud-ico{width:38px;height:38px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:20px}
+.aud-card h4{font-size:18px;font-weight:700}
+.aud-card p{margin:0;font-size:14.5px;color:var(--muted)}
+.explorer{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.explorer{grid-template-columns:1fr}}
+.topic-list{display:grid;gap:8px}
+.topic-btn{text-align:left;border:1.5px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;cursor:pointer;display:grid;gap:3px;transition:border-color .15s,background .15s}
+.topic-btn:hover{background:var(--panel2)}
+.topic-btn[aria-selected="true"]{border-color:var(--ink);background:var(--panel2);box-shadow:inset 4px 0 0 var(--accent)}
+.topic-btn .tk{display:flex;align-items:center;gap:8px;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:16px}
+.topic-btn .ts{font-size:13px;color:var(--muted)}
+.topic-stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:14px}
+.topic-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);width:max-content}
+.topic-stage h4{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.topic-stage p{margin:0;color:var(--muted);font-size:15px}
+.learn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.learn-grid{grid-template-columns:1fr}}
+.learn-pt{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.learn-pt b{display:block;font-size:14.5px;margin-bottom:2px}
+.learn-pt span{font-size:13.5px;color:var(--muted)}
+.demo-box{border:1px solid var(--line);border-radius:14px;background:var(--code-bg);padding:14px;overflow:auto}
+.demo-code{font:12.5px/1.55 "JetBrains Mono",ui-monospace,Consolas,monospace;margin:0;white-space:pre}
+.demo-code .k{color:var(--kw);font-weight:600}.demo-code .s{color:var(--str)}.demo-code .nu{color:var(--num)}.demo-code .c{color:var(--com);font-style:italic}.demo-code .f{color:var(--fn)}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:580px){.pillars{grid-template-columns:1fr}}
+.pillar{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:8px;align-content:start}
+.pillar .num{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;color:var(--muted)}
+.pillar h4{font-size:18px;font-weight:800}
+.pillar p{margin:0;font-size:14px;color:var(--muted)}
+.pillar ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted);display:grid;gap:4px}
+.roadmap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:920px){.roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){.roadmap{grid-template-columns:1fr}}
+.step-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;display:grid;gap:6px;align-content:start}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:"Bricolage Grotesque",sans-serif;font-weight:800;display:grid;place-items:center;font-size:14px}
+.step-card h4{font-size:16px;font-weight:700}
+.step-card p{margin:0;font-size:13.5px;color:var(--muted)}
+.cta-band{background:var(--ink);color:var(--panel);border-radius:20px;padding:24px 26px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.cta-band h3{font-size:24px;font-weight:800;color:var(--panel);margin:0}
+.cta-band p{margin:4px 0 0;opacity:.82;max-width:56ch}
+.cta-band .btn.primary{background:var(--accent);color:var(--accent-ink)}
+.foot-note{text-align:center;color:var(--muted);font-size:13px}
+.modecard.learn{border-style:dashed}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="brandHome" aria-label="Home" title="Home"><span class="mark" id="mark" aria-hidden="true"></span><h1>MissionLab</h1></button>
+  <div class="seg modesw" id="modeSwitch" role="group" aria-label="Mode" hidden=""><button data-mode="blocks">Blocks</button><button data-mode="path">Path Studio</button></div>
+  <input class="proj" id="projName" type="text" aria-label="Project name">
+  <div class="spacer"></div>
+  <button class="btn supbtn" id="supBtn" title="Tech support"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>Support</span><span class="badge" id="supBadge" hidden=""></span></button>
+  <button class="btn chip" id="hubChip"><span class="dot"></span><span id="hubChipTxt">Connect hub</span></button>
+  <button class="btn" id="undoBtn" title="Ctrl+Z">Undo</button>
+  <label class="btn" title="Open project"><span>Open project</span><input type="file" id="openFile" accept=".json,application/json" hidden=""></label>
+  <button class="btn" id="saveProj" title="Download the project as a file, to back it up or open it on another computer">Save project</button>
+  <button class="btn iconbtn" data-open-settings="" aria-label="Settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+</header>
+<div class="announce" id="announce" hidden="" role="status"><span data-no-i18n=""></span></div>
+
+<section class="home" id="home">
+  <div class="home-in">
+    <div class="hero-mark" id="heroMark" aria-hidden="true"></div>
+    <h2 class="home-title">MissionLab</h2>
+    <p class="home-sub" id="homeSub">Plan, code and drive your FLL robot.</p>
+    <p class="home-q">How do you want to build today?</p>
+    <div class="modes">
+      <button class="modecard" id="homeBlocks">
+        <svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" rx="12" fill="#EEF2EE"></rect>
+          <rect x="34" y="20" width="150" height="30" rx="14" fill="#FFBF00"></rect><rect x="34" y="44" width="190" height="28" rx="6" fill="#E6409A"></rect><rect x="34" y="70" width="70" height="44" rx="6" fill="#FFAB19"></rect><rect x="48" y="84" width="160" height="22" rx="5" fill="#0090F5"></rect><rect x="34" y="104" width="70" height="12" rx="4" fill="#FFAB19"></rect><rect x="34" y="118" width="140" height="22" rx="6" fill="#8F5CFF"></rect>
+          <rect x="226" y="30" width="62" height="20" rx="10" fill="#3FA63F"></rect><rect x="236" y="70" width="54" height="20" rx="10" fill="#1FA5D6"></rect></svg>
+        <b>Blocks</b><span>Snap blocks together like in SPIKE. Every block turns into Pybricks code.</span></button>
+      <button class="modecard" id="homePath">
+        <svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" rx="12" fill="#3B6B45"></rect><path d="M0 110 Q 80 90 120 120 T 320 100 V150 H0Z" fill="#5FA3C9" opacity=".8"></path><circle cx="60" cy="40" r="16" fill="#79A85F"></circle><circle cx="250" cy="45" r="20" fill="#79A85F"></circle><circle cx="200" cy="100" r="14" fill="#8DBA6B"></circle>
+          <path d="M0 150 A70 70 0 0 0 70 80 L0 80Z" fill="#fff" opacity=".85"></path><path d="M40 118 L120 60 L220 70" fill="none" stroke="#15211B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path><path d="M40 118 L120 60 L220 70" fill="none" stroke="#FFD21F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M216 58 L240 72 L214 82Z" fill="#FFD21F" stroke="#15211B" stroke-width="2"></path><circle cx="120" cy="60" r="9" fill="#FFD21F" stroke="#15211B" stroke-width="3"></circle><rect x="24" y="104" width="34" height="28" rx="6" fill="#15211B" opacity=".7" transform="rotate(-36 41 118)"></rect></svg>
+        <b>Path Studio</b><span>Draw the robot’s route on the BIOGLOW field with arrows.</span></button>
+      <button class="modecard learn" id="homeLearn">
+        <svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" rx="12" fill="#EEF2EE"></rect>
+          <circle cx="80" cy="55" r="28" fill="#FFD21F"/><text x="80" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="#15211B" font-family="Bricolage Grotesque,sans-serif">?</text>
+          <rect x="130" y="30" width="150" height="12" rx="4" fill="#CBD4CE"/><rect x="130" y="50" width="120" height="12" rx="4" fill="#CBD4CE"/>
+          <rect x="40" y="100" width="80" height="28" rx="8" fill="#15211B"/><rect x="130" y="100" width="80" height="28" rx="8" fill="#2E9E5B"/>
+          <rect x="220" y="100" width="60" height="28" rx="8" fill="#1F6FEB"/>
+        </svg>
+        <b>Learn</b><span>Welcome guide: what you can learn, 5-minute start, and all features.</span></button>
+
+    </div>
+    <div class="home-foot"><button class="btn" data-open-settings="">Settings</button><button class="btn" id="homeSupport">Tech support</button><span>Your work is saved in this browser automatically.</span></div>
+  </div>
+</section>
+<main class="app" id="pathApp" hidden="">
+  <aside class="card runs" aria-label="Runs">
+    <h2>Runs</h2>
+    <ul class="runlist" id="runList"></ul>
+    <div class="actions">
+      <button class="btn primary sm" id="addRun">Add run</button>
+      <button class="btn sm" id="dupRun">Duplicate</button>
+      <button class="btn sm danger" id="delRun">Delete</button>
+    </div>
+    <p class="hubhint">Press ▶ on a run to drive it on the robot. On the hub: right and left pick a run, the Bluetooth button starts it. Center stops the run and keeps the menu; center in the menu ends the program.</p>
+  </aside>
+
+  <section class="card stage" aria-label="Field">
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="New points drive">
+        <button id="modeFwd" aria-pressed="true">Forward</button>
+        <button id="modeRev" aria-pressed="false">Reverse</button>
+      </div>
+      <div class="seg" role="group" aria-label="New points shape">
+        <button id="shapeCurve" aria-pressed="true">Curve</button>
+        <button id="shapeLine" aria-pressed="false">Straight</button>
+      </div>
+      <button class="btn primary" id="playBtn">▶ Play run</button>
+      <button class="btn" id="robotBtn">Run on robot</button>
+      <label class="chk"><input type="checkbox" id="ghostChk"> Other runs</label>
+      <label class="chk"><input type="checkbox" id="labelChk"> Mission labels</label>
+      <label class="chk">Snap
+        <select id="snapSel"><option value="0">off</option><option value="5">5 mm</option><option value="10">10 mm</option><option value="25">25 mm</option><option value="50">50 mm</option></select>
+      </label>
+      <span class="coords" id="coords">Move over the field</span>
+    </div>
+    <div id="wrap"><canvas id="cv" aria-label="FLL BIOGLOW field with robot paths"></canvas></div>
+    <div class="legend">
+      <span><svg width="34" height="10"><line x1="1" y1="5" x2="25" y2="5" stroke="#FFD21F" stroke-width="3"></line><path d="M24 1 L33 5 L24 9Z" fill="#FFD21F"></path></svg>Drives forward</span>
+      <span><svg width="34" height="10"><line x1="1" y1="5" x2="25" y2="5" stroke="#FFD21F" stroke-width="3" stroke-dasharray="5 4"></line><path d="M24 1 L33 5 L24 9Z" fill="#FFD21F"></path></svg>Drives in reverse</span>
+      <span><svg width="18" height="18"><path d="M4 12 A6 6 0 1 1 12 15" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M9 13 L13 16 L13 11Z" fill="currentColor"></path></svg>Turn on the spot</span>
+      <span><svg width="20" height="20"><circle cx="10" cy="10" r="8" fill="#fff" stroke="#15211B" stroke-width="2.5"></circle><text x="10" y="13.5" font-size="9" text-anchor="middle" font-weight="800" fill="#15211B">07</text></svg>Mission model</span>
+    </div>
+    <p class="hint">Click the field to add the next point. Drag points or the robot to move them; drag the round handle in front of the robot to aim it. Delete removes the selected point, Space plays the run.</p>
+  </section>
+
+  <aside class="card inspector">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="steps" aria-selected="true">Steps</button>
+      <button role="tab" data-tab="robot" aria-selected="false">Robot</button>
+      <button role="tab" data-tab="missions" aria-selected="false">Missions</button>
+      <button role="tab" data-tab="hub" aria-selected="false">Hub</button>
+    </div>
+    <div class="pane on" id="pane-steps"></div>
+    <div class="pane" id="pane-robot"></div>
+    <div class="pane" id="pane-missions"></div>
+    <div class="pane" id="pane-hub">
+      <div class="conn" id="connCard"></div>
+      <h3 class="mt">Program on the hub</h3>
+      <p class="note" id="progState"></p>
+      <ul class="slots" id="slotList"></ul>
+      <div class="row" style="margin-top:8px"><button class="btn primary" id="uploadAll">Upload program</button><button class="btn danger" id="stopHub">■ Stop robot</button></div>
+      <p class="note">All runs go into one program that stays on the hub. Without a computer: center button starts the program, right and left pick a run, the Bluetooth button starts it. Center during a run stops it and goes back to the menu on the same run, so you can try again.</p>
+      <h3 class="mt">Hub messages</h3>
+      <pre class="console" id="console" aria-live="polite"></pre>
+      <details class="setup" id="setup"><summary>First-time setup</summary>
+        <ol class="flow">
+          <li><div><b>Pybricks firmware on the hub</b>
+            <p>If your hub already runs Pybricks, skip this. Otherwise install it once with the official installer: open code.pybricks.com, Settings, “Install Pybricks Firmware”. After that you never need Pybricks Code again; MissionLab uploads and starts programs itself. Pybricks v3.3 or newer is needed.</p></div></li>
+          <li><div><b>Use Chrome or Edge</b>
+            <p>Bluetooth from a web page works in Chrome or Edge on a computer or Android, not on iPhone. If “Connect hub” says Bluetooth is blocked here, download MissionLab and open it from its own web address. MissionLab needs internet the first time it uploads, to load the Python compiler.</p>
+            <div class="row"><button class="btn" id="saveApp" hidden="">Download MissionLab (.html)</button></div></div></li>
+          <li><div><b>Connect and upload</b>
+            <p>Turn the hub on, close Pybricks Code and the SPIKE app, press “Connect hub” and pick the hub. ▶ on any run uploads the program if needed and starts that run.</p></div></li>
+        </ol>
+      </details>
+      <h3 class="mt">The program</h3>
+      <p class="note">Pybricks Python built from your Steps and Robot settings with your LQR drive and turn functions. MissionLab compiles and uploads it for you.</p>
+      <div class="row"><button class="btn" id="copyBtn">Copy program</button><button class="btn primary" id="saveCode">💾 Save code</button></div>
+      <pre class="code" id="code"></pre>
+    </div>
+  </aside>
+</main>
+<main class="bkapp" id="blocksApp" hidden="">
+  <aside class="card bkpal" id="bkPalette" aria-label="Blocks"><nav class="bkcats" id="bkCats" data-no-i18n=""></nav><div class="bkfly" id="bkFly" data-no-i18n=""></div></aside>
+  <section class="card bkstage">
+    <div class="toolbar">
+      <button class="btn primary" id="bkRun">▶ Run program</button>
+      <span class="spacer"></span>
+      <button class="btn sm" id="bkCheck">Check in Path Studio</button>
+      <button class="btn sm" id="bkFieldBtn" aria-pressed="false">Field</button>
+      <button class="btn sm" id="bkClean">Clean up</button>
+      <div class="seg"><button id="bkZoomOut" aria-label="Zoom out" title="Zoom out">−</button><button id="bkZoomReset" aria-label="Reset zoom" title="Reset zoom">1:1</button><button id="bkZoomIn" aria-label="Zoom in" title="Zoom in">+</button></div>
+    </div>
+    <div class="bkfield" id="bkField" hidden="">
+      <div class="row" style="margin:0 0 6px"><label class="chk">Run <select id="bkMapRun"></select></label><button class="btn sm primary" id="bkMapPlay">▶ Play run</button><span class="spacer"></span><button class="btn sm primary" id="bkMapBlocks">Turn this run into blocks</button><button class="btn sm" id="bkMapEdit">Edit in Path Studio</button></div>
+      <div class="bkmapwrap"><canvas id="bkMap" aria-label="Path Studio field"></canvas></div>
+    </div>
+    <div class="bkwrap">
+      <div class="bkws" id="bkWs" data-no-i18n=""><div class="bksizer" id="bkSizer"><div class="bkcanvas" id="bkCanvas"></div></div><div class="bkmarker" id="bkMarker" hidden=""></div></div>
+      <p class="bkempty" id="bkEmpty" hidden="">Drag blocks here from the left. Start with “when program starts”, or add “run” hats to make runs for the hub menu.</p>
+    </div>
+  </section>
+  <aside class="card bkside">
+    <div class="tabs" id="bkSideTabs" role="tablist"><button role="tab" data-btab="hub" aria-selected="true">Hub</button><button role="tab" data-btab="robot" aria-selected="false">Robot</button><button role="tab" data-btab="code" aria-selected="false">Program</button></div>
+    <div id="bkSideBody"><div class="pane" id="bkCodePane"><p class="note">Motors, wheels and drive tuning are shared with Path Studio.</p><div class="row" style="margin:0 0 6px"><button class="btn" id="bkCopyCode">Copy program</button><button class="btn primary" id="bkSaveCode">💾 Save code</button></div><pre class="code" id="bkCode"></pre></div></div>
+  </aside>
+</main>
+<main class="supapp" id="supportApp" hidden="">
+  <section class="card supcard">
+    <div class="suphead" id="supHead"></div>
+    <div id="supBody"></div>
+  </section>
+</main>
+<div class="ctxmenu" id="bkMenu" hidden=""><button data-act="dup">Duplicate</button><button data-act="expand" id="bkMenuExpand" hidden="">Turn into blocks</button><button data-act="check" id="bkMenuCheck" hidden="">Check in Path Studio</button><button data-act="del">Delete block</button></div>
+<div class="modal" id="settings" hidden="" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="modal-card">
+    <h2 id="setTitle">Settings</h2>
+    <h3>Language</h3>
+    <div class="seg" id="langOpts" data-no-i18n=""></div>
+    <h3>Theme</h3>
+    <div class="seg"><button data-theme-opt="system">System</button><button data-theme-opt="light">Light</button><button data-theme-opt="dark">Dark</button></div>
+    <div class="row end"><button class="btn primary" data-close-settings="">Done</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- Pybricks mpy-cross v6 2.0.0 (MIT License, (c) The Pybricks Authors, Damien P. George), built in so uploading works offline -->
+<script type="text/plain" id="mpyJs">
+var MpyCross = (() => {
+  var _scriptDir = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : undefined;
+  if (typeof __filename !== 'undefined') _scriptDir = _scriptDir || __filename;
+  return (
+function(MpyCross) {
+  MpyCross = MpyCross || {};
+
+var Module=typeof MpyCross!="undefined"?MpyCross:{};var readyPromiseResolve,readyPromiseReject;Module[
+"ready"]=new Promise(function(resolve,reject){readyPromiseResolve=resolve;readyPromiseReject=reject});
+const args=Module["arguments"];const inputFileName=args[args.length-1];const outputOptionFlagIndex=args.indexOf(
+"-o");const outputFileName=outputOptionFlagIndex>=0?args[outputOptionFlagIndex+1]:inputFileName.replace(
+".py",".mpy");Module["preRun"]=(()=>{FS.writeFile(inputFileName,Module["inputFileContents"])});const collectedOut=[
+];Module["print"]=(out=>{collectedOut.push(out)});const collectedErr=[];Module["printErr"]=(err=>{collectedErr.push(
+err)});Module["onExit"]=(status=>{const mpy=status===0?FS.readFile(outputFileName,{encoding:"binary"}):undefined;
+try{FS.unlink(inputFileName)}catch{}try{FS.unlink(outputFileName)}catch{}Module["callback"](status,mpy,
+collectedOut,collectedErr)});Module["quit"]=(()=>{});var moduleOverrides=Object.assign({},Module);var arguments_=[
+];var thisProgram="./this.program";var quit_=(status,toThrow)=>{throw toThrow};var ENVIRONMENT_IS_WEB=typeof window=="object";
+var ENVIRONMENT_IS_WORKER=typeof importScripts=="function";var ENVIRONMENT_IS_NODE=typeof process=="object"&&typeof process.versions=="object"&&typeof process.versions.node=="string";
+var scriptDirectory="";function locateFile(path){if(Module["locateFile"]){return Module["locateFile"](
+path,scriptDirectory)}return scriptDirectory+path}var read_,readAsync,readBinary,setWindowTitle;function logExceptionOnExit(
+e){if(e instanceof ExitStatus)return;let toLog=e;err("exiting due to exception: "+toLog)}var fs;var nodePath;
+var requireNodeFS;if(ENVIRONMENT_IS_NODE){if(ENVIRONMENT_IS_WORKER){scriptDirectory=require("path").dirname(
+scriptDirectory)+"/"}else{scriptDirectory=__dirname+"/"}requireNodeFS=(()=>{if(!nodePath){fs=require(
+"fs");nodePath=require("path")}});read_=function shell_read(filename,binary){requireNodeFS();filename=nodePath[
+"normalize"](filename);return fs.readFileSync(filename,binary?undefined:"utf8")};readBinary=(filename=>{
+var ret=read_(filename,true);if(!ret.buffer){ret=new Uint8Array(ret)}return ret});readAsync=((filename,
+onload,onerror)=>{requireNodeFS();filename=nodePath["normalize"](filename);fs.readFile(filename,function(
+err,data){if(err)onerror(err);else onload(data.buffer)})});if(process["argv"].length>1){thisProgram=process[
+"argv"][1].replace(/\\/g,"/")}arguments_=process["argv"].slice(2);process["on"]("uncaughtException",
+function(ex){if(!(ex instanceof ExitStatus)){throw ex}});process["on"]("unhandledRejection",function(
+reason){throw reason});quit_=((status,toThrow)=>{if(keepRuntimeAlive()){process["exitCode"]=status;throw toThrow}logExceptionOnExit(
+toThrow);process["exit"](status)});Module["inspect"]=function(){return"[Emscripten Module object]"}}else if(
+ENVIRONMENT_IS_WEB||ENVIRONMENT_IS_WORKER){if(ENVIRONMENT_IS_WORKER){scriptDirectory=self.location.href}else if(
+typeof document!="undefined"&&document.currentScript){scriptDirectory=document.currentScript.src}if(
+_scriptDir){scriptDirectory=_scriptDir}if(scriptDirectory.indexOf("blob:")!==0){scriptDirectory=scriptDirectory.substr(
+0,scriptDirectory.replace(/[?#].*/,"").lastIndexOf("/")+1)}else{scriptDirectory=""}{read_=(url=>{var xhr=new XMLHttpRequest;
+xhr.open("GET",url,false);xhr.send(null);return xhr.responseText});if(ENVIRONMENT_IS_WORKER){readBinary=(
+url=>{var xhr=new XMLHttpRequest;xhr.open("GET",url,false);xhr.responseType="arraybuffer";xhr.send(null);
+return new Uint8Array(xhr.response)})}readAsync=((url,onload,onerror)=>{var xhr=new XMLHttpRequest;xhr.open(
+"GET",url,true);xhr.responseType="arraybuffer";xhr.onload=(()=>{if(xhr.status==200||xhr.status==0&&xhr.response){
+onload(xhr.response);return}onerror()});xhr.onerror=onerror;xhr.send(null)})}setWindowTitle=(title=>document.title=title)}else{
+}var out=Module["print"]||console.log.bind(console);var err=Module["printErr"]||console.warn.bind(console);
+Object.assign(Module,moduleOverrides);moduleOverrides=null;if(Module["arguments"])arguments_=Module[
+"arguments"];if(Module["thisProgram"])thisProgram=Module["thisProgram"];if(Module["quit"])quit_=Module[
+"quit"];var tempRet0=0;var setTempRet0=value=>{tempRet0=value};var getTempRet0=()=>tempRet0;var wasmBinary;
+if(Module["wasmBinary"])wasmBinary=Module["wasmBinary"];var noExitRuntime=Module["noExitRuntime"]||false;
+if(typeof WebAssembly!="object"){abort("no native wasm support detected")}var wasmMemory;var ABORT=false;
+var EXITSTATUS;function assert(condition,text){if(!condition){abort(text)}}var UTF8Decoder=typeof TextDecoder!="undefined"?new TextDecoder(
+"utf8"):undefined;function UTF8ArrayToString(heap,idx,maxBytesToRead){var endIdx=idx+maxBytesToRead;
+var endPtr=idx;while(heap[endPtr]&&!(endPtr>=endIdx))++endPtr;if(endPtr-idx>16&&heap.subarray&&UTF8Decoder){
+return UTF8Decoder.decode(heap.subarray(idx,endPtr))}else{var str="";while(idx<endPtr){var u0=heap[idx++];
+if(!(u0&128)){str+=String.fromCharCode(u0);continue}var u1=heap[idx++]&63;if((u0&224)==192){str+=String.fromCharCode(
+(u0&31)<<6|u1);continue}var u2=heap[idx++]&63;if((u0&240)==224){u0=(u0&15)<<12|u1<<6|u2}else{u0=(u0&7)<<18|u1<<12|u2<<6|heap[
+idx++]&63}if(u0<65536){str+=String.fromCharCode(u0)}else{var ch=u0-65536;str+=String.fromCharCode(55296|ch>>10,
+56320|ch&1023)}}}return str}function UTF8ToString(ptr,maxBytesToRead){return ptr?UTF8ArrayToString(HEAPU8,
+ptr,maxBytesToRead):""}function stringToUTF8Array(str,heap,outIdx,maxBytesToWrite){if(!(maxBytesToWrite>0))return 0;
+var startIdx=outIdx;var endIdx=outIdx+maxBytesToWrite-1;for(var i=0;i<str.length;++i){var u=str.charCodeAt(
+i);if(u>=55296&&u<=57343){var u1=str.charCodeAt(++i);u=65536+((u&1023)<<10)|u1&1023}if(u<=127){if(outIdx>=endIdx)break;
+heap[outIdx++]=u}else if(u<=2047){if(outIdx+1>=endIdx)break;heap[outIdx++]=192|u>>6;heap[outIdx++]=128|u&63}else if(
+u<=65535){if(outIdx+2>=endIdx)break;heap[outIdx++]=224|u>>12;heap[outIdx++]=128|u>>6&63;heap[outIdx++]=128|u&63}else{
+if(outIdx+3>=endIdx)break;heap[outIdx++]=240|u>>18;heap[outIdx++]=128|u>>12&63;heap[outIdx++]=128|u>>6&63;
+heap[outIdx++]=128|u&63}}heap[outIdx]=0;return outIdx-startIdx}function stringToUTF8(str,outPtr,maxBytesToWrite){
+return stringToUTF8Array(str,HEAPU8,outPtr,maxBytesToWrite)}function lengthBytesUTF8(str){var len=0;
+for(var i=0;i<str.length;++i){var u=str.charCodeAt(i);if(u>=55296&&u<=57343)u=65536+((u&1023)<<10)|str.charCodeAt(
+++i)&1023;if(u<=127)++len;else if(u<=2047)len+=2;else if(u<=65535)len+=3;else len+=4}return len}function allocateUTF8OnStack(
+str){var size=lengthBytesUTF8(str)+1;var ret=stackAlloc(size);stringToUTF8Array(str,HEAP8,ret,size);
+return ret}var buffer,HEAP8,HEAPU8,HEAP16,HEAPU16,HEAP32,HEAPU32,HEAPF32,HEAPF64;function updateGlobalBufferAndViews(
+buf){buffer=buf;Module["HEAP8"]=HEAP8=new Int8Array(buf);Module["HEAP16"]=HEAP16=new Int16Array(buf);
+Module["HEAP32"]=HEAP32=new Int32Array(buf);Module["HEAPU8"]=HEAPU8=new Uint8Array(buf);Module["HEAPU16"]=HEAPU16=new Uint16Array(
+buf);Module["HEAPU32"]=HEAPU32=new Uint32Array(buf);Module["HEAPF32"]=HEAPF32=new Float32Array(buf);
+Module["HEAPF64"]=HEAPF64=new Float64Array(buf)}var INITIAL_MEMORY=Module["INITIAL_MEMORY"]||16777216;
+var wasmTable;var __ATPRERUN__=[];var __ATINIT__=[];var __ATMAIN__=[];var __ATEXIT__=[];var __ATPOSTRUN__=[
+];var runtimeInitialized=false;var runtimeExited=false;var runtimeKeepaliveCounter=0;function keepRuntimeAlive(
+){return noExitRuntime||runtimeKeepaliveCounter>0}function preRun(){if(Module["preRun"]){if(typeof Module[
+"preRun"]=="function")Module["preRun"]=[Module["preRun"]];while(Module["preRun"].length){addOnPreRun(
+Module["preRun"].shift())}}callRuntimeCallbacks(__ATPRERUN__)}function initRuntime(){runtimeInitialized=true;
+if(!Module["noFSInit"]&&!FS.init.initialized)FS.init();FS.ignorePermissions=false;TTY.init();callRuntimeCallbacks(
+__ATINIT__)}function preMain(){callRuntimeCallbacks(__ATMAIN__)}function exitRuntime(){___funcs_on_exit(
+);callRuntimeCallbacks(__ATEXIT__);FS.quit();TTY.shutdown();runtimeExited=true}function postRun(){if(
+Module["postRun"]){if(typeof Module["postRun"]=="function")Module["postRun"]=[Module["postRun"]];while(
+Module["postRun"].length){addOnPostRun(Module["postRun"].shift())}}callRuntimeCallbacks(__ATPOSTRUN__)}function addOnPreRun(
+cb){__ATPRERUN__.unshift(cb)}function addOnInit(cb){__ATINIT__.unshift(cb)}function addOnPostRun(cb){
+__ATPOSTRUN__.unshift(cb)}var runDependencies=0;var runDependencyWatcher=null;var dependenciesFulfilled=null;
+function getUniqueRunDependency(id){return id}function addRunDependency(id){runDependencies++;if(Module[
+"monitorRunDependencies"]){Module["monitorRunDependencies"](runDependencies)}}function removeRunDependency(
+id){runDependencies--;if(Module["monitorRunDependencies"]){Module["monitorRunDependencies"](runDependencies)}if(
+runDependencies==0){if(runDependencyWatcher!==null){clearInterval(runDependencyWatcher);runDependencyWatcher=null}if(
+dependenciesFulfilled){var callback=dependenciesFulfilled;dependenciesFulfilled=null;callback()}}}Module[
+"preloadedImages"]={};Module["preloadedAudios"]={};function abort(what){{if(Module["onAbort"]){Module[
+"onAbort"](what)}}what="Aborted("+what+")";err(what);ABORT=true;EXITSTATUS=1;what+=". Build with -s ASSERTIONS=1 for more info.";
+var e=new WebAssembly.RuntimeError(what);readyPromiseReject(e);throw e}var dataURIPrefix="data:application/octet-stream;
+base64,";function isDataURI(filename){return filename.startsWith(dataURIPrefix)}function isFileURI(filename){
+return filename.startsWith("file://")}var wasmBinaryFile;wasmBinaryFile="mpy-cross-v6.wasm";if(!isDataURI(
+wasmBinaryFile)){wasmBinaryFile=locateFile(wasmBinaryFile)}function getBinary(file){try{if(file==wasmBinaryFile&&wasmBinary){
+return new Uint8Array(wasmBinary)}if(readBinary){return readBinary(file)}else{throw"both async and sync fetching of the wasm failed"}}catch(
+err){abort(err)}}function getBinaryPromise(){if(!wasmBinary&&(ENVIRONMENT_IS_WEB||ENVIRONMENT_IS_WORKER)){
+if(typeof fetch=="function"&&!isFileURI(wasmBinaryFile)){return fetch(wasmBinaryFile,{credentials:"same-origin"}).then(
+function(response){if(!response["ok"]){throw"failed to load wasm binary file at '"+wasmBinaryFile+"'"}return response[
+"arrayBuffer"]()}).catch(function(){return getBinary(wasmBinaryFile)})}else{if(readAsync){return new Promise(
+function(resolve,reject){readAsync(wasmBinaryFile,function(response){resolve(new Uint8Array(response))},
+reject)})}}}return Promise.resolve().then(function(){return getBinary(wasmBinaryFile)})}function createWasm(
+){var info={"a":asmLibraryArg};function receiveInstance(instance,module){var exports=instance.exports;
+Module["asm"]=exports;wasmMemory=Module["asm"]["r"];updateGlobalBufferAndViews(wasmMemory.buffer);wasmTable=Module[
+"asm"]["t"];addOnInit(Module["asm"]["s"]);removeRunDependency("wasm-instantiate")}addRunDependency("wasm-instantiate");
+function receiveInstantiationResult(result){receiveInstance(result["instance"])}function instantiateArrayBuffer(
+receiver){return getBinaryPromise().then(function(binary){return WebAssembly.instantiate(binary,info)}).then(
+function(instance){return instance}).then(receiver,function(reason){err("failed to asynchronously prepare wasm: "+reason);
+abort(reason)})}function instantiateAsync(){if(!wasmBinary&&typeof WebAssembly.instantiateStreaming=="function"&&!isDataURI(
+wasmBinaryFile)&&!isFileURI(wasmBinaryFile)&&typeof fetch=="function"){return fetch(wasmBinaryFile,{
+credentials:"same-origin"}).then(function(response){var result=WebAssembly.instantiateStreaming(response,
+info);return result.then(receiveInstantiationResult,function(reason){err("wasm streaming compile failed: "+reason);
+err("falling back to ArrayBuffer instantiation");return instantiateArrayBuffer(receiveInstantiationResult)})})}else{
+return instantiateArrayBuffer(receiveInstantiationResult)}}if(Module["instantiateWasm"]){try{var exports=Module[
+"instantiateWasm"](info,receiveInstance);return exports}catch(e){err("Module.instantiateWasm callback failed with error: "+e);
+return false}}instantiateAsync().catch(readyPromiseReject);return{}}var tempDouble;var tempI64;function callRuntimeCallbacks(
+callbacks){while(callbacks.length>0){var callback=callbacks.shift();if(typeof callback=="function"){
+callback(Module);continue}var func=callback.func;if(typeof func=="number"){if(callback.arg===undefined){
+getWasmTableEntry(func)()}else{getWasmTableEntry(func)(callback.arg)}}else{func(callback.arg===undefined?null:callback.arg)}}}function getWasmTableEntry(
+funcPtr){return wasmTable.get(funcPtr)}function handleException(e){if(e instanceof ExitStatus||e=="unwind"){
+return EXITSTATUS}quit_(1,e)}function ___assert_fail(condition,filename,line,func){abort("Assertion failed: "+UTF8ToString(
+condition)+", at: "+[filename?UTF8ToString(filename):"unknown filename",line,func?UTF8ToString(func):"unknown function"])}var PATH={
+splitPath:function(filename){var splitPathRe=/^(\/?|)([\s\S]*?)((?:\.{1,2}|[^\/]+?|)(\.[^.\/]*|))(?:[
+\/]*)$/;return splitPathRe.exec(filename).slice(1)},normalizeArray:function(parts,allowAboveRoot){var up=0;
+for(var i=parts.length-1;i>=0;i--){var last=parts[i];if(last==="."){parts.splice(i,1)}else if(last===".."){
+parts.splice(i,1);up++}else if(up){parts.splice(i,1);up--}}if(allowAboveRoot){for(;up;up--){parts.unshift(
+"..")}}return parts},normalize:function(path){var isAbsolute=path.charAt(0)==="/",trailingSlash=path.substr(
+-1)==="/";path=PATH.normalizeArray(path.split("/").filter(function(p){return!!p}),!isAbsolute).join(
+"/");if(!path&&!isAbsolute){path="."}if(path&&trailingSlash){path+="/"}return(isAbsolute?"/":"")+path},
+dirname:function(path){var result=PATH.splitPath(path),root=result[0],dir=result[1];if(!root&&!dir){
+return"."}if(dir){dir=dir.substr(0,dir.length-1)}return root+dir},basename:function(path){if(path==="/")return"/";
+path=PATH.normalize(path);path=path.replace(/\/$/,"");var lastSlash=path.lastIndexOf("/");if(lastSlash===-1)return path;
+return path.substr(lastSlash+1)},extname:function(path){return PATH.splitPath(path)[3]},join:function(
+){var paths=Array.prototype.slice.call(arguments,0);return PATH.normalize(paths.join("/"))},join2:function(
+l,r){return PATH.normalize(l+"/"+r)}};function getRandomDevice(){if(typeof crypto=="object"&&typeof crypto[
+"getRandomValues"]=="function"){var randomBuffer=new Uint8Array(1);return function(){crypto.getRandomValues(
+randomBuffer);return randomBuffer[0]}}else if(ENVIRONMENT_IS_NODE){try{var crypto_module=require("crypto");
+return function(){return crypto_module["randomBytes"](1)[0]}}catch(e){}}return function(){abort("randomDevice")}}var PATH_FS={
+resolve:function(){var resolvedPath="",resolvedAbsolute=false;for(var i=arguments.length-1;i>=-1&&!resolvedAbsolute;
+i--){var path=i>=0?arguments[i]:FS.cwd();if(typeof path!="string"){throw new TypeError("Arguments to path.resolve must be strings")}else if(
+!path){return""}resolvedPath=path+"/"+resolvedPath;resolvedAbsolute=path.charAt(0)==="/"}resolvedPath=PATH.normalizeArray(
+resolvedPath.split("/").filter(function(p){return!!p}),!resolvedAbsolute).join("/");return(resolvedAbsolute?"/":"")+resolvedPath||"."},
+relative:function(from,to){from=PATH_FS.resolve(from).substr(1);to=PATH_FS.resolve(to).substr(1);function trim(
+arr){var start=0;for(;start<arr.length;start++){if(arr[start]!=="")break}var end=arr.length-1;for(;end>=0;
+end--){if(arr[end]!=="")break}if(start>end)return[];return arr.slice(start,end-start+1)}var fromParts=trim(
+from.split("/"));var toParts=trim(to.split("/"));var length=Math.min(fromParts.length,toParts.length);
+var samePartsLength=length;for(var i=0;i<length;i++){if(fromParts[i]!==toParts[i]){samePartsLength=i;
+break}}var outputParts=[];for(var i=samePartsLength;i<fromParts.length;i++){outputParts.push("..")}outputParts=outputParts.concat(
+toParts.slice(samePartsLength));return outputParts.join("/")}};var TTY={ttys:[],init:function(){},shutdown:function(
+){},register:function(dev,ops){TTY.ttys[dev]={input:[],output:[],ops:ops};FS.registerDevice(dev,TTY.stream_ops)},
+stream_ops:{open:function(stream){var tty=TTY.ttys[stream.node.rdev];if(!tty){throw new FS.ErrnoError(
+43)}stream.tty=tty;stream.seekable=false},close:function(stream){stream.tty.ops.flush(stream.tty)},flush:function(
+stream){stream.tty.ops.flush(stream.tty)},read:function(stream,buffer,offset,length,pos){if(!stream.tty||!stream.tty.ops.get_char){
+throw new FS.ErrnoError(60)}var bytesRead=0;for(var i=0;i<length;i++){var result;try{result=stream.tty.ops.get_char(
+stream.tty)}catch(e){throw new FS.ErrnoError(29)}if(result===undefined&&bytesRead===0){throw new FS.ErrnoError(
+6)}if(result===null||result===undefined)break;bytesRead++;buffer[offset+i]=result}if(bytesRead){stream.node.timestamp=Date.now(
+)}return bytesRead},write:function(stream,buffer,offset,length,pos){if(!stream.tty||!stream.tty.ops.put_char){
+throw new FS.ErrnoError(60)}try{for(var i=0;i<length;i++){stream.tty.ops.put_char(stream.tty,buffer[
+offset+i])}}catch(e){throw new FS.ErrnoError(29)}if(length){stream.node.timestamp=Date.now()}return i}},
+default_tty_ops:{get_char:function(tty){if(!tty.input.length){var result=null;if(ENVIRONMENT_IS_NODE){
+var BUFSIZE=256;var buf=Buffer.alloc(BUFSIZE);var bytesRead=0;try{bytesRead=fs.readSync(process.stdin.fd,
+buf,0,BUFSIZE,-1)}catch(e){if(e.toString().includes("EOF"))bytesRead=0;else throw e}if(bytesRead>0){
+result=buf.slice(0,bytesRead).toString("utf-8")}else{result=null}}else if(typeof window!="undefined"&&typeof window.prompt=="function"){
+result=window.prompt("Input: ");if(result!==null){result+="\n"}}else if(typeof readline=="function"){
+result=readline();if(result!==null){result+="\n"}}if(!result){return null}tty.input=intArrayFromString(
+result,true)}return tty.input.shift()},put_char:function(tty,val){if(val===null||val===10){out(UTF8ArrayToString(
+tty.output,0));tty.output=[]}else{if(val!=0)tty.output.push(val)}},flush:function(tty){if(tty.output&&tty.output.length>0){
+out(UTF8ArrayToString(tty.output,0));tty.output=[]}}},default_tty1_ops:{put_char:function(tty,val){if(
+val===null||val===10){err(UTF8ArrayToString(tty.output,0));tty.output=[]}else{if(val!=0)tty.output.push(
+val)}},flush:function(tty){if(tty.output&&tty.output.length>0){err(UTF8ArrayToString(tty.output,0));
+tty.output=[]}}}};function mmapAlloc(size){abort()}var MEMFS={ops_table:null,mount:function(mount){return MEMFS.createNode(
+null,"/",16384|511,0)},createNode:function(parent,name,mode,dev){if(FS.isBlkdev(mode)||FS.isFIFO(mode)){
+throw new FS.ErrnoError(63)}if(!MEMFS.ops_table){MEMFS.ops_table={dir:{node:{getattr:MEMFS.node_ops.getattr,
+setattr:MEMFS.node_ops.setattr,lookup:MEMFS.node_ops.lookup,mknod:MEMFS.node_ops.mknod,rename:MEMFS.node_ops.rename,
+unlink:MEMFS.node_ops.unlink,rmdir:MEMFS.node_ops.rmdir,readdir:MEMFS.node_ops.readdir,symlink:MEMFS.node_ops.symlink},
+stream:{llseek:MEMFS.stream_ops.llseek}},file:{node:{getattr:MEMFS.node_ops.getattr,setattr:MEMFS.node_ops.setattr},
+stream:{llseek:MEMFS.stream_ops.llseek,read:MEMFS.stream_ops.read,write:MEMFS.stream_ops.write,allocate:MEMFS.stream_ops.allocate,
+mmap:MEMFS.stream_ops.mmap,msync:MEMFS.stream_ops.msync}},link:{node:{getattr:MEMFS.node_ops.getattr,
+setattr:MEMFS.node_ops.setattr,readlink:MEMFS.node_ops.readlink},stream:{}},chrdev:{node:{getattr:MEMFS.node_ops.getattr,
+setattr:MEMFS.node_ops.setattr},stream:FS.chrdev_stream_ops}}}var node=FS.createNode(parent,name,mode,
+dev);if(FS.isDir(node.mode)){node.node_ops=MEMFS.ops_table.dir.node;node.stream_ops=MEMFS.ops_table.dir.stream;
+node.contents={}}else if(FS.isFile(node.mode)){node.node_ops=MEMFS.ops_table.file.node;node.stream_ops=MEMFS.ops_table.file.stream;
+node.usedBytes=0;node.contents=null}else if(FS.isLink(node.mode)){node.node_ops=MEMFS.ops_table.link.node;
+node.stream_ops=MEMFS.ops_table.link.stream}else if(FS.isChrdev(node.mode)){node.node_ops=MEMFS.ops_table.chrdev.node;
+node.stream_ops=MEMFS.ops_table.chrdev.stream}node.timestamp=Date.now();if(parent){parent.contents[name]=node;
+parent.timestamp=node.timestamp}return node},getFileDataAsTypedArray:function(node){if(!node.contents)return new Uint8Array(
+0);if(node.contents.subarray)return node.contents.subarray(0,node.usedBytes);return new Uint8Array(node.contents)},
+expandFileStorage:function(node,newCapacity){var prevCapacity=node.contents?node.contents.length:0;if(
+prevCapacity>=newCapacity)return;var CAPACITY_DOUBLING_MAX=1024*1024;newCapacity=Math.max(newCapacity,
+prevCapacity*(prevCapacity<CAPACITY_DOUBLING_MAX?2:1.125)>>>0);if(prevCapacity!=0)newCapacity=Math.max(
+newCapacity,256);var oldContents=node.contents;node.contents=new Uint8Array(newCapacity);if(node.usedBytes>0)node.contents.set(
+oldContents.subarray(0,node.usedBytes),0)},resizeFileStorage:function(node,newSize){if(node.usedBytes==newSize)return;
+if(newSize==0){node.contents=null;node.usedBytes=0}else{var oldContents=node.contents;node.contents=new Uint8Array(
+newSize);if(oldContents){node.contents.set(oldContents.subarray(0,Math.min(newSize,node.usedBytes)))}node.usedBytes=newSize}},
+node_ops:{getattr:function(node){var attr={};attr.dev=FS.isChrdev(node.mode)?node.id:1;attr.ino=node.id;
+attr.mode=node.mode;attr.nlink=1;attr.uid=0;attr.gid=0;attr.rdev=node.rdev;if(FS.isDir(node.mode)){attr.size=4096}else if(
+FS.isFile(node.mode)){attr.size=node.usedBytes}else if(FS.isLink(node.mode)){attr.size=node.link.length}else{
+attr.size=0}attr.atime=new Date(node.timestamp);attr.mtime=new Date(node.timestamp);attr.ctime=new Date(
+node.timestamp);attr.blksize=4096;attr.blocks=Math.ceil(attr.size/attr.blksize);return attr},setattr:function(
+node,attr){if(attr.mode!==undefined){node.mode=attr.mode}if(attr.timestamp!==undefined){node.timestamp=attr.timestamp}if(
+attr.size!==undefined){MEMFS.resizeFileStorage(node,attr.size)}},lookup:function(parent,name){throw FS.genericErrors[
+44]},mknod:function(parent,name,mode,dev){return MEMFS.createNode(parent,name,mode,dev)},rename:function(
+old_node,new_dir,new_name){if(FS.isDir(old_node.mode)){var new_node;try{new_node=FS.lookupNode(new_dir,
+new_name)}catch(e){}if(new_node){for(var i in new_node.contents){throw new FS.ErrnoError(55)}}}delete old_node.parent.contents[
+old_node.name];old_node.parent.timestamp=Date.now();old_node.name=new_name;new_dir.contents[new_name]=old_node;
+new_dir.timestamp=old_node.parent.timestamp;old_node.parent=new_dir},unlink:function(parent,name){delete parent.contents[
+name];parent.timestamp=Date.now()},rmdir:function(parent,name){var node=FS.lookupNode(parent,name);for(
+var i in node.contents){throw new FS.ErrnoError(55)}delete parent.contents[name];parent.timestamp=Date.now(
+)},readdir:function(node){var entries=[".",".."];for(var key in node.contents){if(!node.contents.hasOwnProperty(
+key)){continue}entries.push(key)}return entries},symlink:function(parent,newname,oldpath){var node=MEMFS.createNode(
+parent,newname,511|40960,0);node.link=oldpath;return node},readlink:function(node){if(!FS.isLink(node.mode)){
+throw new FS.ErrnoError(28)}return node.link}},stream_ops:{read:function(stream,buffer,offset,length,
+position){var contents=stream.node.contents;if(position>=stream.node.usedBytes)return 0;var size=Math.min(
+stream.node.usedBytes-position,length);if(size>8&&contents.subarray){buffer.set(contents.subarray(position,
+position+size),offset)}else{for(var i=0;i<size;i++)buffer[offset+i]=contents[position+i]}return size},
+write:function(stream,buffer,offset,length,position,canOwn){if(!length)return 0;var node=stream.node;
+node.timestamp=Date.now();if(buffer.subarray&&(!node.contents||node.contents.subarray)){if(canOwn){node.contents=buffer.subarray(
+offset,offset+length);node.usedBytes=length;return length}else if(node.usedBytes===0&&position===0){
+node.contents=buffer.slice(offset,offset+length);node.usedBytes=length;return length}else if(position+length<=node.usedBytes){
+node.contents.set(buffer.subarray(offset,offset+length),position);return length}}MEMFS.expandFileStorage(
+node,position+length);if(node.contents.subarray&&buffer.subarray){node.contents.set(buffer.subarray(
+offset,offset+length),position)}else{for(var i=0;i<length;i++){node.contents[position+i]=buffer[offset+i]}}node.usedBytes=Math.max(
+node.usedBytes,position+length);return length},llseek:function(stream,offset,whence){var position=offset;
+if(whence===1){position+=stream.position}else if(whence===2){if(FS.isFile(stream.node.mode)){position+=stream.node.usedBytes}}if(
+position<0){throw new FS.ErrnoError(28)}return position},allocate:function(stream,offset,length){MEMFS.expandFileStorage(
+stream.node,offset+length);stream.node.usedBytes=Math.max(stream.node.usedBytes,offset+length)},mmap:function(
+stream,address,length,position,prot,flags){if(address!==0){throw new FS.ErrnoError(28)}if(!FS.isFile(
+stream.node.mode)){throw new FS.ErrnoError(43)}var ptr;var allocated;var contents=stream.node.contents;
+if(!(flags&2)&&contents.buffer===buffer){allocated=false;ptr=contents.byteOffset}else{if(position>0||position+length<contents.length){
+if(contents.subarray){contents=contents.subarray(position,position+length)}else{contents=Array.prototype.slice.call(
+contents,position,position+length)}}allocated=true;ptr=mmapAlloc(length);if(!ptr){throw new FS.ErrnoError(
+48)}HEAP8.set(contents,ptr)}return{ptr:ptr,allocated:allocated}},msync:function(stream,buffer,offset,
+length,mmapFlags){if(!FS.isFile(stream.node.mode)){throw new FS.ErrnoError(43)}if(mmapFlags&2){return 0}var bytesWritten=MEMFS.stream_ops.write(
+stream,buffer,0,length,offset,false);return 0}}};function asyncLoad(url,onload,onerror,noRunDep){var dep=!noRunDep?getUniqueRunDependency(
+"al "+url):"";readAsync(url,function(arrayBuffer){assert(arrayBuffer,'Loading data file "'+url+'" failed (
+no arrayBuffer).');onload(new Uint8Array(arrayBuffer));if(dep)removeRunDependency(dep)},function(event){
+if(onerror){onerror()}else{throw'Loading data file "'+url+'" failed.'}});if(dep)addRunDependency(dep)}var FS={
+root:null,mounts:[],devices:{},streams:[],nextInode:1,nameTable:null,currentPath:"/",initialized:false,
+ignorePermissions:true,ErrnoError:null,genericErrors:{},filesystems:null,syncFSRequests:0,lookupPath:(
+path,opts={})=>{path=PATH_FS.resolve(FS.cwd(),path);if(!path)return{path:"",node:null};var defaults={
+follow_mount:true,recurse_count:0};for(var key in defaults){if(opts[key]===undefined){opts[key]=defaults[
+key]}}if(opts.recurse_count>8){throw new FS.ErrnoError(32)}var parts=PATH.normalizeArray(path.split(
+"/").filter(p=>!!p),false);var current=FS.root;var current_path="/";for(var i=0;i<parts.length;i++){
+var islast=i===parts.length-1;if(islast&&opts.parent){break}current=FS.lookupNode(current,parts[i]);
+current_path=PATH.join2(current_path,parts[i]);if(FS.isMountpoint(current)){if(!islast||islast&&opts.follow_mount){
+current=current.mounted.root}}if(!islast||opts.follow){var count=0;while(FS.isLink(current.mode)){var link=FS.readlink(
+current_path);current_path=PATH_FS.resolve(PATH.dirname(current_path),link);var lookup=FS.lookupPath(
+current_path,{recurse_count:opts.recurse_count});current=lookup.node;if(count++>40){throw new FS.ErrnoError(
+32)}}}}return{path:current_path,node:current}},getPath:node=>{var path;while(true){if(FS.isRoot(node)){
+var mount=node.mount.mountpoint;if(!path)return mount;return mount[mount.length-1]!=="/"?mount+"/"+path:mount+path}path=path?node.name+"/"+path:node.name;
+node=node.parent}},hashName:(parentid,name)=>{var hash=0;for(var i=0;i<name.length;i++){hash=(hash<<5)-hash+name.charCodeAt(
+i)|0}return(parentid+hash>>>0)%FS.nameTable.length},hashAddNode:node=>{var hash=FS.hashName(node.parent.id,
+node.name);node.name_next=FS.nameTable[hash];FS.nameTable[hash]=node},hashRemoveNode:node=>{var hash=FS.hashName(
+node.parent.id,node.name);if(FS.nameTable[hash]===node){FS.nameTable[hash]=node.name_next}else{var current=FS.nameTable[
+hash];while(current){if(current.name_next===node){current.name_next=node.name_next;break}current=current.name_next}}},
+lookupNode:(parent,name)=>{var errCode=FS.mayLookup(parent);if(errCode){throw new FS.ErrnoError(errCode,
+parent)}var hash=FS.hashName(parent.id,name);for(var node=FS.nameTable[hash];node;node=node.name_next){
+var nodeName=node.name;if(node.parent.id===parent.id&&nodeName===name){return node}}return FS.lookup(
+parent,name)},createNode:(parent,name,mode,rdev)=>{var node=new FS.FSNode(parent,name,mode,rdev);FS.hashAddNode(
+node);return node},destroyNode:node=>{FS.hashRemoveNode(node)},isRoot:node=>{return node===node.parent},
+isMountpoint:node=>{return!!node.mounted},isFile:mode=>{return(mode&61440)===32768},isDir:mode=>{return(
+mode&61440)===16384},isLink:mode=>{return(mode&61440)===40960},isChrdev:mode=>{return(mode&61440)===8192},
+isBlkdev:mode=>{return(mode&61440)===24576},isFIFO:mode=>{return(mode&61440)===4096},isSocket:mode=>{
+return(mode&49152)===49152},flagModes:{"r":0,"r+":2,"w":577,"w+":578,"a":1089,"a+":1090},modeStringToFlags:str=>{
+var flags=FS.flagModes[str];if(typeof flags=="undefined"){throw new Error("Unknown file open mode: "+str)}return flags},
+flagsToPermissionString:flag=>{var perms=["r","w","rw"][flag&3];if(flag&512){perms+="w"}return perms},
+nodePermissions:(node,perms)=>{if(FS.ignorePermissions){return 0}if(perms.includes("r")&&!(node.mode&292)){
+return 2}else if(perms.includes("w")&&!(node.mode&146)){return 2}else if(perms.includes("x")&&!(node.mode&73)){
+return 2}return 0},mayLookup:dir=>{var errCode=FS.nodePermissions(dir,"x");if(errCode)return errCode;
+if(!dir.node_ops.lookup)return 2;return 0},mayCreate:(dir,name)=>{try{var node=FS.lookupNode(dir,name);
+return 20}catch(e){}return FS.nodePermissions(dir,"wx")},mayDelete:(dir,name,isdir)=>{var node;try{node=FS.lookupNode(
+dir,name)}catch(e){return e.errno}var errCode=FS.nodePermissions(dir,"wx");if(errCode){return errCode}if(
+isdir){if(!FS.isDir(node.mode)){return 54}if(FS.isRoot(node)||FS.getPath(node)===FS.cwd()){return 10}}else{
+if(FS.isDir(node.mode)){return 31}}return 0},mayOpen:(node,flags)=>{if(!node){return 44}if(FS.isLink(
+node.mode)){return 32}else if(FS.isDir(node.mode)){if(FS.flagsToPermissionString(flags)!=="r"||flags&512){
+return 31}}return FS.nodePermissions(node,FS.flagsToPermissionString(flags))},MAX_OPEN_FDS:4096,nextfd:(
+fd_start=0,fd_end=FS.MAX_OPEN_FDS)=>{for(var fd=fd_start;fd<=fd_end;fd++){if(!FS.streams[fd]){return fd}}throw new FS.ErrnoError(
+33)},getStream:fd=>FS.streams[fd],createStream:(stream,fd_start,fd_end)=>{if(!FS.FSStream){FS.FSStream=function(
+){};FS.FSStream.prototype={object:{get:function(){return this.node},set:function(val){this.node=val}},
+isRead:{get:function(){return(this.flags&2097155)!==1}},isWrite:{get:function(){return(this.flags&2097155)!==0}},
+isAppend:{get:function(){return this.flags&1024}}}}stream=Object.assign(new FS.FSStream,stream);var fd=FS.nextfd(
+fd_start,fd_end);stream.fd=fd;FS.streams[fd]=stream;return stream},closeStream:fd=>{FS.streams[fd]=null},
+chrdev_stream_ops:{open:stream=>{var device=FS.getDevice(stream.node.rdev);stream.stream_ops=device.stream_ops;
+if(stream.stream_ops.open){stream.stream_ops.open(stream)}},llseek:()=>{throw new FS.ErrnoError(70)}},
+major:dev=>dev>>8,minor:dev=>dev&255,makedev:(ma,mi)=>ma<<8|mi,registerDevice:(dev,ops)=>{FS.devices[
+dev]={stream_ops:ops}},getDevice:dev=>FS.devices[dev],getMounts:mount=>{var mounts=[];var check=[mount];
+while(check.length){var m=check.pop();mounts.push(m);check.push.apply(check,m.mounts)}return mounts},
+syncfs:(populate,callback)=>{if(typeof populate=="function"){callback=populate;populate=false}FS.syncFSRequests++;
+if(FS.syncFSRequests>1){err("warning: "+FS.syncFSRequests+" FS.syncfs operations in flight at once, probably just doing extra work")}var mounts=FS.getMounts(
+FS.root.mount);var completed=0;function doCallback(errCode){FS.syncFSRequests--;return callback(errCode)}function done(
+errCode){if(errCode){if(!done.errored){done.errored=true;return doCallback(errCode)}return}if(++completed>=mounts.length){
+doCallback(null)}}mounts.forEach(mount=>{if(!mount.type.syncfs){return done(null)}mount.type.syncfs(
+mount,populate,done)})},mount:(type,opts,mountpoint)=>{var root=mountpoint==="/";var pseudo=!mountpoint;
+var node;if(root&&FS.root){throw new FS.ErrnoError(10)}else if(!root&&!pseudo){var lookup=FS.lookupPath(
+mountpoint,{follow_mount:false});mountpoint=lookup.path;node=lookup.node;if(FS.isMountpoint(node)){throw new FS.ErrnoError(
+10)}if(!FS.isDir(node.mode)){throw new FS.ErrnoError(54)}}var mount={type:type,opts:opts,mountpoint:mountpoint,
+mounts:[]};var mountRoot=type.mount(mount);mountRoot.mount=mount;mount.root=mountRoot;if(root){FS.root=mountRoot}else if(
+node){node.mounted=mount;if(node.mount){node.mount.mounts.push(mount)}}return mountRoot},unmount:mountpoint=>{
+var lookup=FS.lookupPath(mountpoint,{follow_mount:false});if(!FS.isMountpoint(lookup.node)){throw new FS.ErrnoError(
+28)}var node=lookup.node;var mount=node.mounted;var mounts=FS.getMounts(mount);Object.keys(FS.nameTable).forEach(
+hash=>{var current=FS.nameTable[hash];while(current){var next=current.name_next;if(mounts.includes(current.mount)){
+FS.destroyNode(current)}current=next}});node.mounted=null;var idx=node.mount.mounts.indexOf(mount);node.mount.mounts.splice(
+idx,1)},lookup:(parent,name)=>{return parent.node_ops.lookup(parent,name)},mknod:(path,mode,dev)=>{var lookup=FS.lookupPath(
+path,{parent:true});var parent=lookup.node;var name=PATH.basename(path);if(!name||name==="."||name===".."){
+throw new FS.ErrnoError(28)}var errCode=FS.mayCreate(parent,name);if(errCode){throw new FS.ErrnoError(
+errCode)}if(!parent.node_ops.mknod){throw new FS.ErrnoError(63)}return parent.node_ops.mknod(parent,
+name,mode,dev)},create:(path,mode)=>{mode=mode!==undefined?mode:438;mode&=4095;mode|=32768;return FS.mknod(
+path,mode,0)},mkdir:(path,mode)=>{mode=mode!==undefined?mode:511;mode&=511|512;mode|=16384;return FS.mknod(
+path,mode,0)},mkdirTree:(path,mode)=>{var dirs=path.split("/");var d="";for(var i=0;i<dirs.length;++i){
+if(!dirs[i])continue;d+="/"+dirs[i];try{FS.mkdir(d,mode)}catch(e){if(e.errno!=20)throw e}}},mkdev:(path,
+mode,dev)=>{if(typeof dev=="undefined"){dev=mode;mode=438}mode|=8192;return FS.mknod(path,mode,dev)},
+symlink:(oldpath,newpath)=>{if(!PATH_FS.resolve(oldpath)){throw new FS.ErrnoError(44)}var lookup=FS.lookupPath(
+newpath,{parent:true});var parent=lookup.node;if(!parent){throw new FS.ErrnoError(44)}var newname=PATH.basename(
+newpath);var errCode=FS.mayCreate(parent,newname);if(errCode){throw new FS.ErrnoError(errCode)}if(!parent.node_ops.symlink){
+throw new FS.ErrnoError(63)}return parent.node_ops.symlink(parent,newname,oldpath)},rename:(old_path,
+new_path)=>{var old_dirname=PATH.dirname(old_path);var new_dirname=PATH.dirname(new_path);var old_name=PATH.basename(
+old_path);var new_name=PATH.basename(new_path);var lookup,old_dir,new_dir;lookup=FS.lookupPath(old_path,
+{parent:true});old_dir=lookup.node;lookup=FS.lookupPath(new_path,{parent:true});new_dir=lookup.node;
+if(!old_dir||!new_dir)throw new FS.ErrnoError(44);if(old_dir.mount!==new_dir.mount){throw new FS.ErrnoError(
+75)}var old_node=FS.lookupNode(old_dir,old_name);var relative=PATH_FS.relative(old_path,new_dirname);
+if(relative.charAt(0)!=="."){throw new FS.ErrnoError(28)}relative=PATH_FS.relative(new_path,old_dirname);
+if(relative.charAt(0)!=="."){throw new FS.ErrnoError(55)}var new_node;try{new_node=FS.lookupNode(new_dir,
+new_name)}catch(e){}if(old_node===new_node){return}var isdir=FS.isDir(old_node.mode);var errCode=FS.mayDelete(
+old_dir,old_name,isdir);if(errCode){throw new FS.ErrnoError(errCode)}errCode=new_node?FS.mayDelete(new_dir,
+new_name,isdir):FS.mayCreate(new_dir,new_name);if(errCode){throw new FS.ErrnoError(errCode)}if(!old_dir.node_ops.rename){
+throw new FS.ErrnoError(63)}if(FS.isMountpoint(old_node)||new_node&&FS.isMountpoint(new_node)){throw new FS.ErrnoError(
+10)}if(new_dir!==old_dir){errCode=FS.nodePermissions(old_dir,"w");if(errCode){throw new FS.ErrnoError(
+errCode)}}FS.hashRemoveNode(old_node);try{old_dir.node_ops.rename(old_node,new_dir,new_name)}catch(e){
+throw e}finally{FS.hashAddNode(old_node)}},rmdir:path=>{var lookup=FS.lookupPath(path,{parent:true});
+var parent=lookup.node;var name=PATH.basename(path);var node=FS.lookupNode(parent,name);var errCode=FS.mayDelete(
+parent,name,true);if(errCode){throw new FS.ErrnoError(errCode)}if(!parent.node_ops.rmdir){throw new FS.ErrnoError(
+63)}if(FS.isMountpoint(node)){throw new FS.ErrnoError(10)}parent.node_ops.rmdir(parent,name);FS.destroyNode(
+node)},readdir:path=>{var lookup=FS.lookupPath(path,{follow:true});var node=lookup.node;if(!node.node_ops.readdir){
+throw new FS.ErrnoError(54)}return node.node_ops.readdir(node)},unlink:path=>{var lookup=FS.lookupPath(
+path,{parent:true});var parent=lookup.node;if(!parent){throw new FS.ErrnoError(44)}var name=PATH.basename(
+path);var node=FS.lookupNode(parent,name);var errCode=FS.mayDelete(parent,name,false);if(errCode){throw new FS.ErrnoError(
+errCode)}if(!parent.node_ops.unlink){throw new FS.ErrnoError(63)}if(FS.isMountpoint(node)){throw new FS.ErrnoError(
+10)}parent.node_ops.unlink(parent,name);FS.destroyNode(node)},readlink:path=>{var lookup=FS.lookupPath(
+path);var link=lookup.node;if(!link){throw new FS.ErrnoError(44)}if(!link.node_ops.readlink){throw new FS.ErrnoError(
+28)}return PATH_FS.resolve(FS.getPath(link.parent),link.node_ops.readlink(link))},stat:(path,dontFollow)=>{
+var lookup=FS.lookupPath(path,{follow:!dontFollow});var node=lookup.node;if(!node){throw new FS.ErrnoError(
+44)}if(!node.node_ops.getattr){throw new FS.ErrnoError(63)}return node.node_ops.getattr(node)},lstat:path=>{
+return FS.stat(path,true)},chmod:(path,mode,dontFollow)=>{var node;if(typeof path=="string"){var lookup=FS.lookupPath(
+path,{follow:!dontFollow});node=lookup.node}else{node=path}if(!node.node_ops.setattr){throw new FS.ErrnoError(
+63)}node.node_ops.setattr(node,{mode:mode&4095|node.mode&~4095,timestamp:Date.now()})},lchmod:(path,
+mode)=>{FS.chmod(path,mode,true)},fchmod:(fd,mode)=>{var stream=FS.getStream(fd);if(!stream){throw new FS.ErrnoError(
+8)}FS.chmod(stream.node,mode)},chown:(path,uid,gid,dontFollow)=>{var node;if(typeof path=="string"){
+var lookup=FS.lookupPath(path,{follow:!dontFollow});node=lookup.node}else{node=path}if(!node.node_ops.setattr){
+throw new FS.ErrnoError(63)}node.node_ops.setattr(node,{timestamp:Date.now()})},lchown:(path,uid,gid)=>{
+FS.chown(path,uid,gid,true)},fchown:(fd,uid,gid)=>{var stream=FS.getStream(fd);if(!stream){throw new FS.ErrnoError(
+8)}FS.chown(stream.node,uid,gid)},truncate:(path,len)=>{if(len<0){throw new FS.ErrnoError(28)}var node;
+if(typeof path=="string"){var lookup=FS.lookupPath(path,{follow:true});node=lookup.node}else{node=path}if(
+!node.node_ops.setattr){throw new FS.ErrnoError(63)}if(FS.isDir(node.mode)){throw new FS.ErrnoError(
+31)}if(!FS.isFile(node.mode)){throw new FS.ErrnoError(28)}var errCode=FS.nodePermissions(node,"w");if(
+errCode){throw new FS.ErrnoError(errCode)}node.node_ops.setattr(node,{size:len,timestamp:Date.now()})},
+ftruncate:(fd,len)=>{var stream=FS.getStream(fd);if(!stream){throw new FS.ErrnoError(8)}if((stream.flags&2097155)===0){
+throw new FS.ErrnoError(28)}FS.truncate(stream.node,len)},utime:(path,atime,mtime)=>{var lookup=FS.lookupPath(
+path,{follow:true});var node=lookup.node;node.node_ops.setattr(node,{timestamp:Math.max(atime,mtime)})},
+open:(path,flags,mode,fd_start,fd_end)=>{if(path===""){throw new FS.ErrnoError(44)}flags=typeof flags=="string"?FS.modeStringToFlags(
+flags):flags;mode=typeof mode=="undefined"?438:mode;if(flags&64){mode=mode&4095|32768}else{mode=0}var node;
+if(typeof path=="object"){node=path}else{path=PATH.normalize(path);try{var lookup=FS.lookupPath(path,
+{follow:!(flags&131072)});node=lookup.node}catch(e){}}var created=false;if(flags&64){if(node){if(flags&128){
+throw new FS.ErrnoError(20)}}else{node=FS.mknod(path,mode,0);created=true}}if(!node){throw new FS.ErrnoError(
+44)}if(FS.isChrdev(node.mode)){flags&=~512}if(flags&65536&&!FS.isDir(node.mode)){throw new FS.ErrnoError(
+54)}if(!created){var errCode=FS.mayOpen(node,flags);if(errCode){throw new FS.ErrnoError(errCode)}}if(
+flags&512){FS.truncate(node,0)}flags&=~(128|512|131072);var stream=FS.createStream({node:node,path:FS.getPath(
+node),flags:flags,seekable:true,position:0,stream_ops:node.stream_ops,ungotten:[],error:false},fd_start,
+fd_end);if(stream.stream_ops.open){stream.stream_ops.open(stream)}if(Module["logReadFiles"]&&!(flags&1)){
+if(!FS.readFiles)FS.readFiles={};if(!(path in FS.readFiles)){FS.readFiles[path]=1}}return stream},close:stream=>{
+if(FS.isClosed(stream)){throw new FS.ErrnoError(8)}if(stream.getdents)stream.getdents=null;try{if(stream.stream_ops.close){
+stream.stream_ops.close(stream)}}catch(e){throw e}finally{FS.closeStream(stream.fd)}stream.fd=null},
+isClosed:stream=>{return stream.fd===null},llseek:(stream,offset,whence)=>{if(FS.isClosed(stream)){throw new FS.ErrnoError(
+8)}if(!stream.seekable||!stream.stream_ops.llseek){throw new FS.ErrnoError(70)}if(whence!=0&&whence!=1&&whence!=2){
+throw new FS.ErrnoError(28)}stream.position=stream.stream_ops.llseek(stream,offset,whence);stream.ungotten=[
+];return stream.position},read:(stream,buffer,offset,length,position)=>{if(length<0||position<0){throw new FS.ErrnoError(
+28)}if(FS.isClosed(stream)){throw new FS.ErrnoError(8)}if((stream.flags&2097155)===1){throw new FS.ErrnoError(
+8)}if(FS.isDir(stream.node.mode)){throw new FS.ErrnoError(31)}if(!stream.stream_ops.read){throw new FS.ErrnoError(
+28)}var seeking=typeof position!="undefined";if(!seeking){position=stream.position}else if(!stream.seekable){
+throw new FS.ErrnoError(70)}var bytesRead=stream.stream_ops.read(stream,buffer,offset,length,position);
+if(!seeking)stream.position+=bytesRead;return bytesRead},write:(stream,buffer,offset,length,position,
+canOwn)=>{if(length<0||position<0){throw new FS.ErrnoError(28)}if(FS.isClosed(stream)){throw new FS.ErrnoError(
+8)}if((stream.flags&2097155)===0){throw new FS.ErrnoError(8)}if(FS.isDir(stream.node.mode)){throw new FS.ErrnoError(
+31)}if(!stream.stream_ops.write){throw new FS.ErrnoError(28)}if(stream.seekable&&stream.flags&1024){
+FS.llseek(stream,0,2)}var seeking=typeof position!="undefined";if(!seeking){position=stream.position}else if(
+!stream.seekable){throw new FS.ErrnoError(70)}var bytesWritten=stream.stream_ops.write(stream,buffer,
+offset,length,position,canOwn);if(!seeking)stream.position+=bytesWritten;return bytesWritten},allocate:(
+stream,offset,length)=>{if(FS.isClosed(stream)){throw new FS.ErrnoError(8)}if(offset<0||length<=0){throw new FS.ErrnoError(
+28)}if((stream.flags&2097155)===0){throw new FS.ErrnoError(8)}if(!FS.isFile(stream.node.mode)&&!FS.isDir(
+stream.node.mode)){throw new FS.ErrnoError(43)}if(!stream.stream_ops.allocate){throw new FS.ErrnoError(
+138)}stream.stream_ops.allocate(stream,offset,length)},mmap:(stream,address,length,position,prot,flags)=>{
+if((prot&2)!==0&&(flags&2)===0&&(stream.flags&2097155)!==2){throw new FS.ErrnoError(2)}if((stream.flags&2097155)===1){
+throw new FS.ErrnoError(2)}if(!stream.stream_ops.mmap){throw new FS.ErrnoError(43)}return stream.stream_ops.mmap(
+stream,address,length,position,prot,flags)},msync:(stream,buffer,offset,length,mmapFlags)=>{if(!stream||!stream.stream_ops.msync){
+return 0}return stream.stream_ops.msync(stream,buffer,offset,length,mmapFlags)},munmap:stream=>0,ioctl:(
+stream,cmd,arg)=>{if(!stream.stream_ops.ioctl){throw new FS.ErrnoError(59)}return stream.stream_ops.ioctl(
+stream,cmd,arg)},readFile:(path,opts={})=>{opts.flags=opts.flags||0;opts.encoding=opts.encoding||"binary";
+if(opts.encoding!=="utf8"&&opts.encoding!=="binary"){throw new Error('Invalid encoding type "'+opts.encoding+'"')}var ret;
+var stream=FS.open(path,opts.flags);var stat=FS.stat(path);var length=stat.size;var buf=new Uint8Array(
+length);FS.read(stream,buf,0,length,0);if(opts.encoding==="utf8"){ret=UTF8ArrayToString(buf,0)}else if(
+opts.encoding==="binary"){ret=buf}FS.close(stream);return ret},writeFile:(path,data,opts={})=>{opts.flags=opts.flags||577;
+var stream=FS.open(path,opts.flags,opts.mode);if(typeof data=="string"){var buf=new Uint8Array(lengthBytesUTF8(
+data)+1);var actualNumBytes=stringToUTF8Array(data,buf,0,buf.length);FS.write(stream,buf,0,actualNumBytes,
+undefined,opts.canOwn)}else if(ArrayBuffer.isView(data)){FS.write(stream,data,0,data.byteLength,undefined,
+opts.canOwn)}else{throw new Error("Unsupported data type")}FS.close(stream)},cwd:()=>FS.currentPath,
+chdir:path=>{var lookup=FS.lookupPath(path,{follow:true});if(lookup.node===null){throw new FS.ErrnoError(
+44)}if(!FS.isDir(lookup.node.mode)){throw new FS.ErrnoError(54)}var errCode=FS.nodePermissions(lookup.node,
+"x");if(errCode){throw new FS.ErrnoError(errCode)}FS.currentPath=lookup.path},createDefaultDirectories:(
+)=>{FS.mkdir("/tmp");FS.mkdir("/home");FS.mkdir("/home/web_user")},createDefaultDevices:()=>{FS.mkdir(
+"/dev");FS.registerDevice(FS.makedev(1,3),{read:()=>0,write:(stream,buffer,offset,length,pos)=>length});
+FS.mkdev("/dev/null",FS.makedev(1,3));TTY.register(FS.makedev(5,0),TTY.default_tty_ops);TTY.register(
+FS.makedev(6,0),TTY.default_tty1_ops);FS.mkdev("/dev/tty",FS.makedev(5,0));FS.mkdev("/dev/tty1",FS.makedev(
+6,0));var random_device=getRandomDevice();FS.createDevice("/dev","random",random_device);FS.createDevice(
+"/dev","urandom",random_device);FS.mkdir("/dev/shm");FS.mkdir("/dev/shm/tmp")},createSpecialDirectories:(
+)=>{FS.mkdir("/proc");var proc_self=FS.mkdir("/proc/self");FS.mkdir("/proc/self/fd");FS.mount({mount:(
+)=>{var node=FS.createNode(proc_self,"fd",16384|511,73);node.node_ops={lookup:(parent,name)=>{var fd=+name;
+var stream=FS.getStream(fd);if(!stream)throw new FS.ErrnoError(8);var ret={parent:null,mount:{mountpoint:"fake"},
+node_ops:{readlink:()=>stream.path}};ret.parent=ret;return ret}};return node}},{},"/proc/self/fd")},
+createStandardStreams:()=>{if(Module["stdin"]){FS.createDevice("/dev","stdin",Module["stdin"])}else{
+FS.symlink("/dev/tty","/dev/stdin")}if(Module["stdout"]){FS.createDevice("/dev","stdout",null,Module[
+"stdout"])}else{FS.symlink("/dev/tty","/dev/stdout")}if(Module["stderr"]){FS.createDevice("/dev","stderr",
+null,Module["stderr"])}else{FS.symlink("/dev/tty1","/dev/stderr")}var stdin=FS.open("/dev/stdin",0);
+var stdout=FS.open("/dev/stdout",1);var stderr=FS.open("/dev/stderr",1)},ensureErrnoError:()=>{if(FS.ErrnoError)return;
+FS.ErrnoError=function ErrnoError(errno,node){this.node=node;this.setErrno=function(errno){this.errno=errno};
+this.setErrno(errno);this.message="FS error"};FS.ErrnoError.prototype=new Error;FS.ErrnoError.prototype.constructor=FS.ErrnoError;
+[44].forEach(code=>{FS.genericErrors[code]=new FS.ErrnoError(code);FS.genericErrors[code].stack="<generic error,
+ no stack>"})},staticInit:()=>{FS.ensureErrnoError();FS.nameTable=new Array(4096);FS.mount(MEMFS,{},
+"/");FS.createDefaultDirectories();FS.createDefaultDevices();FS.createSpecialDirectories();FS.filesystems={
+"MEMFS":MEMFS}},init:(input,output,error)=>{FS.init.initialized=true;FS.ensureErrnoError();Module["stdin"]=input||Module[
+"stdin"];Module["stdout"]=output||Module["stdout"];Module["stderr"]=error||Module["stderr"];FS.createStandardStreams(
+)},quit:()=>{FS.init.initialized=false;___stdio_exit();for(var i=0;i<FS.streams.length;i++){var stream=FS.streams[
+i];if(!stream){continue}FS.close(stream)}},getMode:(canRead,canWrite)=>{var mode=0;if(canRead)mode|=292|73;
+if(canWrite)mode|=146;return mode},findObject:(path,dontResolveLastLink)=>{var ret=FS.analyzePath(path,
+dontResolveLastLink);if(ret.exists){return ret.object}else{return null}},analyzePath:(path,dontResolveLastLink)=>{
+try{var lookup=FS.lookupPath(path,{follow:!dontResolveLastLink});path=lookup.path}catch(e){}var ret={
+isRoot:false,exists:false,error:0,name:null,path:null,object:null,parentExists:false,parentPath:null,
+parentObject:null};try{var lookup=FS.lookupPath(path,{parent:true});ret.parentExists=true;ret.parentPath=lookup.path;
+ret.parentObject=lookup.node;ret.name=PATH.basename(path);lookup=FS.lookupPath(path,{follow:!dontResolveLastLink});
+ret.exists=true;ret.path=lookup.path;ret.object=lookup.node;ret.name=lookup.node.name;ret.isRoot=lookup.path==="/"}catch(
+e){ret.error=e.errno}return ret},createPath:(parent,path,canRead,canWrite)=>{parent=typeof parent=="string"?parent:FS.getPath(
+parent);var parts=path.split("/").reverse();while(parts.length){var part=parts.pop();if(!part)continue;
+var current=PATH.join2(parent,part);try{FS.mkdir(current)}catch(e){}parent=current}return current},createFile:(
+parent,name,properties,canRead,canWrite)=>{var path=PATH.join2(typeof parent=="string"?parent:FS.getPath(
+parent),name);var mode=FS.getMode(canRead,canWrite);return FS.create(path,mode)},createDataFile:(parent,
+name,data,canRead,canWrite,canOwn)=>{var path=name;if(parent){parent=typeof parent=="string"?parent:FS.getPath(
+parent);path=name?PATH.join2(parent,name):parent}var mode=FS.getMode(canRead,canWrite);var node=FS.create(
+path,mode);if(data){if(typeof data=="string"){var arr=new Array(data.length);for(var i=0,len=data.length;
+i<len;++i)arr[i]=data.charCodeAt(i);data=arr}FS.chmod(node,mode|146);var stream=FS.open(node,577);FS.write(
+stream,data,0,data.length,0,canOwn);FS.close(stream);FS.chmod(node,mode)}return node},createDevice:(
+parent,name,input,output)=>{var path=PATH.join2(typeof parent=="string"?parent:FS.getPath(parent),name);
+var mode=FS.getMode(!!input,!!output);if(!FS.createDevice.major)FS.createDevice.major=64;var dev=FS.makedev(
+FS.createDevice.major++,0);FS.registerDevice(dev,{open:stream=>{stream.seekable=false},close:stream=>{
+if(output&&output.buffer&&output.buffer.length){output(10)}},read:(stream,buffer,offset,length,pos)=>{
+var bytesRead=0;for(var i=0;i<length;i++){var result;try{result=input()}catch(e){throw new FS.ErrnoError(
+29)}if(result===undefined&&bytesRead===0){throw new FS.ErrnoError(6)}if(result===null||result===undefined)break;
+bytesRead++;buffer[offset+i]=result}if(bytesRead){stream.node.timestamp=Date.now()}return bytesRead},
+write:(stream,buffer,offset,length,pos)=>{for(var i=0;i<length;i++){try{output(buffer[offset+i])}catch(
+e){throw new FS.ErrnoError(29)}}if(length){stream.node.timestamp=Date.now()}return i}});return FS.mkdev(
+path,mode,dev)},forceLoadFile:obj=>{if(obj.isDevice||obj.isFolder||obj.link||obj.contents)return true;
+if(typeof XMLHttpRequest!="undefined"){throw new Error("Lazy loading should have been performed (contents set) in createLazyFile,
+ but it was not. Lazy loading only works in web workers. Use --embed-file or --preload-file in emcc on the main thread.")}else if(
+read_){try{obj.contents=intArrayFromString(read_(obj.url),true);obj.usedBytes=obj.contents.length}catch(
+e){throw new FS.ErrnoError(29)}}else{throw new Error("Cannot load without read() or XMLHttpRequest.")}},
+createLazyFile:(parent,name,url,canRead,canWrite)=>{function LazyUint8Array(){this.lengthKnown=false;
+this.chunks=[]}LazyUint8Array.prototype.get=function LazyUint8Array_get(idx){if(idx>this.length-1||idx<0){
+return undefined}var chunkOffset=idx%this.chunkSize;var chunkNum=idx/this.chunkSize|0;return this.getter(
+chunkNum)[chunkOffset]};LazyUint8Array.prototype.setDataGetter=function LazyUint8Array_setDataGetter(
+getter){this.getter=getter};LazyUint8Array.prototype.cacheLength=function LazyUint8Array_cacheLength(
+){var xhr=new XMLHttpRequest;xhr.open("HEAD",url,false);xhr.send(null);if(!(xhr.status>=200&&xhr.status<300||xhr.status===304))throw new Error(
+"Couldn't load "+url+". Status: "+xhr.status);var datalength=Number(xhr.getResponseHeader("Content-length"));
+var header;var hasByteServing=(header=xhr.getResponseHeader("Accept-Ranges"))&&header==="bytes";var usesGzip=(
+header=xhr.getResponseHeader("Content-Encoding"))&&header==="gzip";var chunkSize=1024*1024;if(!hasByteServing)chunkSize=datalength;
+var doXHR=(from,to)=>{if(from>to)throw new Error("invalid range ("+from+", "+to+") or no bytes requested!");
+if(to>datalength-1)throw new Error("only "+datalength+" bytes available! programmer error!");var xhr=new XMLHttpRequest;
+xhr.open("GET",url,false);if(datalength!==chunkSize)xhr.setRequestHeader("Range","bytes="+from+"-"+to);
+xhr.responseType="arraybuffer";if(xhr.overrideMimeType){xhr.overrideMimeType("text/plain; charset=x-user-defined")}xhr.send(
+null);if(!(xhr.status>=200&&xhr.status<300||xhr.status===304))throw new Error("Couldn't load "+url+". Status: "+xhr.status);
+if(xhr.response!==undefined){return new Uint8Array(xhr.response||[])}else{return intArrayFromString(
+xhr.responseText||"",true)}};var lazyArray=this;lazyArray.setDataGetter(chunkNum=>{var start=chunkNum*chunkSize;
+var end=(chunkNum+1)*chunkSize-1;end=Math.min(end,datalength-1);if(typeof lazyArray.chunks[chunkNum]=="undefined"){
+lazyArray.chunks[chunkNum]=doXHR(start,end)}if(typeof lazyArray.chunks[chunkNum]=="undefined")throw new Error(
+"doXHR failed!");return lazyArray.chunks[chunkNum]});if(usesGzip||!datalength){chunkSize=datalength=1;
+datalength=this.getter(0).length;chunkSize=datalength;out("LazyFiles on gzip forces download of the whole file when length is accessed")}this._length=datalength;
+this._chunkSize=chunkSize;this.lengthKnown=true};if(typeof XMLHttpRequest!="undefined"){if(!ENVIRONMENT_IS_WORKER)throw"Cannot do synchronous binary XHRs outside webworkers in modern browsers. Use --embed-file or --preload-file in emcc";
+var lazyArray=new LazyUint8Array;Object.defineProperties(lazyArray,{length:{get:function(){if(!this.lengthKnown){
+this.cacheLength()}return this._length}},chunkSize:{get:function(){if(!this.lengthKnown){this.cacheLength(
+)}return this._chunkSize}}});var properties={isDevice:false,contents:lazyArray}}else{var properties={
+isDevice:false,url:url}}var node=FS.createFile(parent,name,properties,canRead,canWrite);if(properties.contents){
+node.contents=properties.contents}else if(properties.url){node.contents=null;node.url=properties.url}Object.defineProperties(
+node,{usedBytes:{get:function(){return this.contents.length}}});var stream_ops={};var keys=Object.keys(
+node.stream_ops);keys.forEach(key=>{var fn=node.stream_ops[key];stream_ops[key]=function forceLoadLazyFile(
+){FS.forceLoadFile(node);return fn.apply(null,arguments)}});stream_ops.read=((stream,buffer,offset,length,
+position)=>{FS.forceLoadFile(node);var contents=stream.node.contents;if(position>=contents.length)return 0;
+var size=Math.min(contents.length-position,length);if(contents.slice){for(var i=0;i<size;i++){buffer[
+offset+i]=contents[position+i]}}else{for(var i=0;i<size;i++){buffer[offset+i]=contents.get(position+i)}}return size});
+node.stream_ops=stream_ops;return node},createPreloadedFile:(parent,name,url,canRead,canWrite,onload,
+onerror,dontCreateFile,canOwn,preFinish)=>{var fullname=name?PATH_FS.resolve(PATH.join2(parent,name)):parent;
+var dep=getUniqueRunDependency("cp "+fullname);function processData(byteArray){function finish(byteArray){
+if(preFinish)preFinish();if(!dontCreateFile){FS.createDataFile(parent,name,byteArray,canRead,canWrite,
+canOwn)}if(onload)onload();removeRunDependency(dep)}if(Browser.handledByPreloadPlugin(byteArray,fullname,
+finish,()=>{if(onerror)onerror();removeRunDependency(dep)})){return}finish(byteArray)}addRunDependency(
+dep);if(typeof url=="string"){asyncLoad(url,byteArray=>processData(byteArray),onerror)}else{processData(
+url)}},indexedDB:()=>{return window.indexedDB||window.mozIndexedDB||window.webkitIndexedDB||window.msIndexedDB},
+DB_NAME:()=>{return"EM_FS_"+window.location.pathname},DB_VERSION:20,DB_STORE_NAME:"FILE_DATA",saveFilesToDB:(
+paths,onload,onerror)=>{onload=onload||(()=>{});onerror=onerror||(()=>{});var indexedDB=FS.indexedDB(
+);try{var openRequest=indexedDB.open(FS.DB_NAME(),FS.DB_VERSION)}catch(e){return onerror(e)}openRequest.onupgradeneeded=(
+()=>{out("creating db");var db=openRequest.result;db.createObjectStore(FS.DB_STORE_NAME)});openRequest.onsuccess=(
+()=>{var db=openRequest.result;var transaction=db.transaction([FS.DB_STORE_NAME],"readwrite");var files=transaction.objectStore(
+FS.DB_STORE_NAME);var ok=0,fail=0,total=paths.length;function finish(){if(fail==0)onload();else onerror(
+)}paths.forEach(path=>{var putRequest=files.put(FS.analyzePath(path).object.contents,path);putRequest.onsuccess=(
+()=>{ok++;if(ok+fail==total)finish()});putRequest.onerror=(()=>{fail++;if(ok+fail==total)finish()})});
+transaction.onerror=onerror});openRequest.onerror=onerror},loadFilesFromDB:(paths,onload,onerror)=>{
+onload=onload||(()=>{});onerror=onerror||(()=>{});var indexedDB=FS.indexedDB();try{var openRequest=indexedDB.open(
+FS.DB_NAME(),FS.DB_VERSION)}catch(e){return onerror(e)}openRequest.onupgradeneeded=onerror;openRequest.onsuccess=(
+()=>{var db=openRequest.result;try{var transaction=db.transaction([FS.DB_STORE_NAME],"readonly")}catch(
+e){onerror(e);return}var files=transaction.objectStore(FS.DB_STORE_NAME);var ok=0,fail=0,total=paths.length;
+function finish(){if(fail==0)onload();else onerror()}paths.forEach(path=>{var getRequest=files.get(path);
+getRequest.onsuccess=(()=>{if(FS.analyzePath(path).exists){FS.unlink(path)}FS.createDataFile(PATH.dirname(
+path),PATH.basename(path),getRequest.result,true,true,true);ok++;if(ok+fail==total)finish()});getRequest.onerror=(
+()=>{fail++;if(ok+fail==total)finish()})});transaction.onerror=onerror});openRequest.onerror=onerror}};
+var SYSCALLS={DEFAULT_POLLMASK:5,calculateAt:function(dirfd,path,allowEmpty){if(path[0]==="/"){return path}var dir;
+if(dirfd===-100){dir=FS.cwd()}else{var dirstream=FS.getStream(dirfd);if(!dirstream)throw new FS.ErrnoError(
+8);dir=dirstream.path}if(path.length==0){if(!allowEmpty){throw new FS.ErrnoError(44)}return dir}return PATH.join2(
+dir,path)},doStat:function(func,path,buf){try{var stat=func(path)}catch(e){if(e&&e.node&&PATH.normalize(
+path)!==PATH.normalize(FS.getPath(e.node))){return-54}throw e}HEAP32[buf>>2]=stat.dev;HEAP32[buf+4>>2]=0;
+HEAP32[buf+8>>2]=stat.ino;HEAP32[buf+12>>2]=stat.mode;HEAP32[buf+16>>2]=stat.nlink;HEAP32[buf+20>>2]=stat.uid;
+HEAP32[buf+24>>2]=stat.gid;HEAP32[buf+28>>2]=stat.rdev;HEAP32[buf+32>>2]=0;tempI64=[stat.size>>>0,(tempDouble=stat.size,
++Math.abs(tempDouble)>=1?tempDouble>0?(Math.min(+Math.floor(tempDouble/4294967296),4294967295)|0)>>>0:~~+Math.ceil(
+(tempDouble-+(~~tempDouble>>>0))/4294967296)>>>0:0)],HEAP32[buf+40>>2]=tempI64[0],HEAP32[buf+44>>2]=tempI64[
+1];HEAP32[buf+48>>2]=4096;HEAP32[buf+52>>2]=stat.blocks;HEAP32[buf+56>>2]=stat.atime.getTime()/1e3|0;
+HEAP32[buf+60>>2]=0;HEAP32[buf+64>>2]=stat.mtime.getTime()/1e3|0;HEAP32[buf+68>>2]=0;HEAP32[buf+72>>2]=stat.ctime.getTime(
+)/1e3|0;HEAP32[buf+76>>2]=0;tempI64=[stat.ino>>>0,(tempDouble=stat.ino,+Math.abs(tempDouble)>=1?tempDouble>0?(
+Math.min(+Math.floor(tempDouble/4294967296),4294967295)|0)>>>0:~~+Math.ceil((tempDouble-+(~~tempDouble>>>0))/4294967296)>>>0:0)],
+HEAP32[buf+80>>2]=tempI64[0],HEAP32[buf+84>>2]=tempI64[1];return 0},doMsync:function(addr,stream,len,
+flags,offset){var buffer=HEAPU8.slice(addr,addr+len);FS.msync(stream,buffer,offset,len,flags)},doMkdir:function(
+path,mode){path=PATH.normalize(path);if(path[path.length-1]==="/")path=path.substr(0,path.length-1);
+FS.mkdir(path,mode,0);return 0},doMknod:function(path,mode,dev){switch(mode&61440){case 32768:case 8192:case 24576:case 4096:case 49152:break;
+default:return-28}FS.mknod(path,mode,dev);return 0},doReadlink:function(path,buf,bufsize){if(bufsize<=0)return-28;
+var ret=FS.readlink(path);var len=Math.min(bufsize,lengthBytesUTF8(ret));var endChar=HEAP8[buf+len];
+stringToUTF8(ret,buf,bufsize+1);HEAP8[buf+len]=endChar;return len},doAccess:function(path,amode){if(
+amode&~7){return-28}var lookup=FS.lookupPath(path,{follow:true});var node=lookup.node;if(!node){return-44}var perms="";
+if(amode&4)perms+="r";if(amode&2)perms+="w";if(amode&1)perms+="x";if(perms&&FS.nodePermissions(node,
+perms)){return-2}return 0},doDup:function(path,flags,suggestFD){var suggest=FS.getStream(suggestFD);
+if(suggest)FS.close(suggest);return FS.open(path,flags,0,suggestFD,suggestFD).fd},doReadv:function(stream,
+iov,iovcnt,offset){var ret=0;for(var i=0;i<iovcnt;i++){var ptr=HEAP32[iov+i*8>>2];var len=HEAP32[iov+(
+i*8+4)>>2];var curr=FS.read(stream,HEAP8,ptr,len,offset);if(curr<0)return-1;ret+=curr;if(curr<len)break}return ret},
+doWritev:function(stream,iov,iovcnt,offset){var ret=0;for(var i=0;i<iovcnt;i++){var ptr=HEAP32[iov+i*8>>2];
+var len=HEAP32[iov+(i*8+4)>>2];var curr=FS.write(stream,HEAP8,ptr,len,offset);if(curr<0)return-1;ret+=curr}return ret},
+varargs:undefined,get:function(){SYSCALLS.varargs+=4;var ret=HEAP32[SYSCALLS.varargs-4>>2];return ret},
+getStr:function(ptr){var ret=UTF8ToString(ptr);return ret},getStreamFromFD:function(fd){var stream=FS.getStream(
+fd);if(!stream)throw new FS.ErrnoError(8);return stream},get64:function(low,high){return low}};function ___syscall_open(
+path,flags,varargs){SYSCALLS.varargs=varargs;try{var pathname=SYSCALLS.getStr(path);var mode=varargs?SYSCALLS.get(
+):0;var stream=FS.open(pathname,flags,mode);return stream.fd}catch(e){if(typeof FS=="undefined"||!(e instanceof FS.ErrnoError))throw e;
+return-e.errno}}function __emscripten_throw_longjmp(){throw"longjmp"}function abortOnCannotGrowMemory(
+requestedSize){abort("OOM")}function _emscripten_resize_heap(requestedSize){var oldSize=HEAPU8.length;
+requestedSize=requestedSize>>>0;abortOnCannotGrowMemory(requestedSize)}function _exit(status){exit(status)}function _fd_close(
+fd){try{var stream=SYSCALLS.getStreamFromFD(fd);FS.close(stream);return 0}catch(e){if(typeof FS=="undefined"||!(
+e instanceof FS.ErrnoError))throw e;return e.errno}}function _fd_read(fd,iov,iovcnt,pnum){try{var stream=SYSCALLS.getStreamFromFD(
+fd);var num=SYSCALLS.doReadv(stream,iov,iovcnt);HEAP32[pnum>>2]=num;return 0}catch(e){if(typeof FS=="undefined"||!(
+e instanceof FS.ErrnoError))throw e;return e.errno}}function _fd_seek(fd,offset_low,offset_high,whence,
+newOffset){try{var stream=SYSCALLS.getStreamFromFD(fd);var HIGH_OFFSET=4294967296;var offset=offset_high*HIGH_OFFSET+(
+offset_low>>>0);var DOUBLE_LIMIT=9007199254740992;if(offset<=-DOUBLE_LIMIT||offset>=DOUBLE_LIMIT){return-61}FS.llseek(
+stream,offset,whence);tempI64=[stream.position>>>0,(tempDouble=stream.position,+Math.abs(tempDouble)>=1?tempDouble>0?(
+Math.min(+Math.floor(tempDouble/4294967296),4294967295)|0)>>>0:~~+Math.ceil((tempDouble-+(~~tempDouble>>>0))/4294967296)>>>0:0)],
+HEAP32[newOffset>>2]=tempI64[0],HEAP32[newOffset+4>>2]=tempI64[1];if(stream.getdents&&offset===0&&whence===0)stream.getdents=null;
+return 0}catch(e){if(typeof FS=="undefined"||!(e instanceof FS.ErrnoError))throw e;return e.errno}}function _fd_write(
+fd,iov,iovcnt,pnum){try{var stream=SYSCALLS.getStreamFromFD(fd);var num=SYSCALLS.doWritev(stream,iov,
+iovcnt);HEAP32[pnum>>2]=num;return 0}catch(e){if(typeof FS=="undefined"||!(e instanceof FS.ErrnoError))throw e;
+return e.errno}}function _getTempRet0(){return getTempRet0()}function _setTempRet0(val){setTempRet0(
+val)}var FSNode=function(parent,name,mode,rdev){if(!parent){parent=this}this.parent=parent;this.mount=parent.mount;
+this.mounted=null;this.id=FS.nextInode++;this.name=name;this.mode=mode;this.node_ops={};this.stream_ops={
+};this.rdev=rdev};var readMode=292|73;var writeMode=146;Object.defineProperties(FSNode.prototype,{read:{
+get:function(){return(this.mode&readMode)===readMode},set:function(val){val?this.mode|=readMode:this.mode&=~readMode}},
+write:{get:function(){return(this.mode&writeMode)===writeMode},set:function(val){val?this.mode|=writeMode:this.mode&=~writeMode}},
+isFolder:{get:function(){return FS.isDir(this.mode)}},isDevice:{get:function(){return FS.isChrdev(this.mode)}}});
+FS.FSNode=FSNode;FS.staticInit();function intArrayFromString(stringy,dontAddNull,length){var len=length>0?length:lengthBytesUTF8(
+stringy)+1;var u8array=new Array(len);var numBytesWritten=stringToUTF8Array(stringy,u8array,0,u8array.length);
+if(dontAddNull)u8array.length=numBytesWritten;return u8array}var asmLibraryArg={"a":___assert_fail,"q":___syscall_open,
+"n":__emscripten_throw_longjmp,"o":_emscripten_resize_heap,"f":_exit,"k":_fd_close,"p":_fd_read,"m":_fd_seek,
+"i":_fd_write,"b":_getTempRet0,"d":invoke_ii,"j":invoke_iiii,"g":invoke_vi,"e":invoke_vii,"h":invoke_viii,
+"l":invoke_viiiii,"c":_setTempRet0};var asm=createWasm();var ___wasm_call_ctors=Module["___wasm_call_ctors"]=function(
+){return(___wasm_call_ctors=Module["___wasm_call_ctors"]=Module["asm"]["s"]).apply(null,arguments)};
+var _main=Module["_main"]=function(){return(_main=Module["_main"]=Module["asm"]["u"]).apply(null,arguments)};
+var ___stdio_exit=Module["___stdio_exit"]=function(){return(___stdio_exit=Module["___stdio_exit"]=Module[
+"asm"]["v"]).apply(null,arguments)};var ___funcs_on_exit=Module["___funcs_on_exit"]=function(){return(
+___funcs_on_exit=Module["___funcs_on_exit"]=Module["asm"]["w"]).apply(null,arguments)};var _setThrew=Module[
+"_setThrew"]=function(){return(_setThrew=Module["_setThrew"]=Module["asm"]["x"]).apply(null,arguments)};
+var stackSave=Module["stackSave"]=function(){return(stackSave=Module["stackSave"]=Module["asm"]["y"]).apply(
+null,arguments)};var stackRestore=Module["stackRestore"]=function(){return(stackRestore=Module["stackRestore"]=Module[
+"asm"]["z"]).apply(null,arguments)};var stackAlloc=Module["stackAlloc"]=function(){return(stackAlloc=Module[
+"stackAlloc"]=Module["asm"]["A"]).apply(null,arguments)};function invoke_ii(index,a1){var sp=stackSave(
+);try{return getWasmTableEntry(index)(a1)}catch(e){stackRestore(sp);if(e!==e+0&&e!=="longjmp")throw e;
+_setThrew(1,0)}}function invoke_viii(index,a1,a2,a3){var sp=stackSave();try{getWasmTableEntry(index)(
+a1,a2,a3)}catch(e){stackRestore(sp);if(e!==e+0&&e!=="longjmp")throw e;_setThrew(1,0)}}function invoke_iiii(
+index,a1,a2,a3){var sp=stackSave();try{return getWasmTableEntry(index)(a1,a2,a3)}catch(e){stackRestore(
+sp);if(e!==e+0&&e!=="longjmp")throw e;_setThrew(1,0)}}function invoke_vi(index,a1){var sp=stackSave(
+);try{getWasmTableEntry(index)(a1)}catch(e){stackRestore(sp);if(e!==e+0&&e!=="longjmp")throw e;_setThrew(
+1,0)}}function invoke_vii(index,a1,a2){var sp=stackSave();try{getWasmTableEntry(index)(a1,a2)}catch(
+e){stackRestore(sp);if(e!==e+0&&e!=="longjmp")throw e;_setThrew(1,0)}}function invoke_viiiii(index,a1,
+a2,a3,a4,a5){var sp=stackSave();try{getWasmTableEntry(index)(a1,a2,a3,a4,a5)}catch(e){stackRestore(sp);
+if(e!==e+0&&e!=="longjmp")throw e;_setThrew(1,0)}}var calledRun;function ExitStatus(status){this.name="ExitStatus";
+this.message="Program terminated with exit("+status+")";this.status=status}var calledMain=false;dependenciesFulfilled=function runCaller(
+){if(!calledRun)run();if(!calledRun)dependenciesFulfilled=runCaller};function callMain(args){var entryFunction=Module[
+"_main"];args=args||[];var argc=args.length+1;var argv=stackAlloc((argc+1)*4);HEAP32[argv>>2]=allocateUTF8OnStack(
+thisProgram);for(var i=1;i<argc;i++){HEAP32[(argv>>2)+i]=allocateUTF8OnStack(args[i-1])}HEAP32[(argv>>2)+argc]=0;
+try{var ret=entryFunction(argc,argv);exit(ret,true);return ret}catch(e){return handleException(e)}finally{
+calledMain=true}}function run(args){args=args||arguments_;if(runDependencies>0){return}preRun();if(runDependencies>0){
+return}function doRun(){if(calledRun)return;calledRun=true;Module["calledRun"]=true;if(ABORT)return;
+initRuntime();preMain();readyPromiseResolve(Module);if(Module["onRuntimeInitialized"])Module["onRuntimeInitialized"](
+);if(shouldRunNow)callMain(args);postRun()}if(Module["setStatus"]){Module["setStatus"]("Running...");
+setTimeout(function(){setTimeout(function(){Module["setStatus"]("")},1);doRun()},1)}else{doRun()}}Module[
+"run"]=run;function exit(status,implicit){EXITSTATUS=status;if(keepRuntimeAlive()){}else{exitRuntime(
+)}procExit(status)}function procExit(code){EXITSTATUS=code;if(!keepRuntimeAlive()){if(Module["onExit"])Module[
+"onExit"](code);ABORT=true}quit_(code,new ExitStatus(code))}if(Module["preInit"]){if(typeof Module["preInit"]=="function")Module[
+"preInit"]=[Module["preInit"]];while(Module["preInit"].length>0){Module["preInit"].pop()()}}var shouldRunNow=true;
+if(Module["noInitialRun"])shouldRunNow=false;run();
+
+
+  return MpyCross.ready
+}
+);
+})();
+if (typeof exports === 'object' && typeof module === 'object')
+  module.exports = MpyCross;
+else if (typeof define === 'function' && define['amd'])
+  define([], function() { return MpyCross; });
+else if (typeof exports === 'object')
+  exports["MpyCross"] = MpyCross;
+</script>
+<script type="text/plain" id="mpyWasm" data-src="mpy-cross.wasm"></script>
+
+<script>
+// GitHub-friendly: load large assets from sibling files when inline payload is empty
+window.__ML_ASSET_READY__ = (async function(){
+  const el = document.getElementById("mpyWasm");
+  if (el && !(el.textContent || "").trim() && el.dataset.src) {
+    try {
+      const res = await fetch(el.dataset.src);
+      const buf = await res.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let s = "";
+      // store as base64 for existing decoder paths that expect text/plain base64
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      el.textContent = btoa(bin);
+    } catch (e) {
+      console.error("Failed to load mpy-cross.wasm", e);
+    }
+  }
+})();
+</script>
+
+<script src="app.js" defer></script>
+<div class="intro-overlay" id="introOverlay" hidden>
+  <div class="intro-top">
+    <button class="brand" id="introBrand" type="button" aria-label="Back to MissionLab">
+      <span class="mark" id="introTopMark" aria-hidden="true"></span>
+      <h1>MissionLab</h1>
+    </button>
+    <div class="spacer"></div>
+    <select class="langsel" id="introLangSel" aria-label="Language" style="border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:5px 9px;font-size:13.5px;font-weight:600;cursor:pointer">
+      <option value="en">English</option>
+      <option value="ru">Русский</option>
+      <option value="kk">Қазақша</option>
+      <option value="es">Español</option>
+      <option value="pt">Português</option>
+      <option value="tr">Türkçe</option>
+    </select>
+    <button class="btn primary" id="introStart">Start building →</button>
+    <button class="btn" id="introClose" aria-label="Close">✕</button>
+  </div>
+  <div class="wrap" id="introWrap">
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="welcomeHeading">
+    <div>
+      <div class="welcome-pill"><span class="pulse" aria-hidden="true"></span><span data-i18n="pill">Open to beginners, students &amp; FLL teams</span></div>
+      <h2 id="welcomeHeading" data-i18n="heroTitle">MissionLab welcomes you.</h2>
+      <p class="lead" data-i18n="heroLead">
+        Whether you are coding your very first LEGO SPIKE Prime robot or tuning autonomous runs for competition day, MissionLab gives you one place to learn, test, calibrate, and drive.
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#learn" data-i18n="ctaExplore">Explore what you can learn ↓</a>
+        <a class="btn" href="#roadmap" data-i18n="ctaStart">See 5-minute quick start</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><b data-i18n="stat1b">2 ways to code</b><span data-i18n="stat1s">Visual Blocks &amp; Path Studio</span></div>
+        <div class="hstat"><b data-i18n="stat2b">Works offline</b><span data-i18n="stat2s">Built-in Python compiler &amp; auto-save</span></div>
+        <div class="hstat"><b data-i18n="stat3b">6 languages</b><span data-i18n="stat3s">EN · RU · KK · ES · PT · TR</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-label="MissionLab preview">
+      <div class="hv-top">
+        <div class="hero-mark" id="heroMark" aria-hidden="true"></div>
+        <div>
+          <div class="hv-title" data-i18n="hvTitle">Your FLL Robotics Lab</div>
+          <div class="hv-sub" data-i18n="hvSub">Plan on the BIOGLOW mat · Compile to Pybricks · Run over Bluetooth</div>
+        </div>
+      </div>
+      <div class="hv-chips">
+        <span class="hv-chip hi" data-i18n="chip1">Blocks → Pybricks Python</span>
+        <span class="hv-chip" data-i18n="chip2">BIOGLOW Field &amp; 3D View</span>
+        <span class="hv-chip" data-i18n="chip3">Auto-Tuned LQR</span>
+        <span class="hv-chip" data-i18n="chip4">2:30 Match Timer &amp; Replay</span>
+      </div>
+      <svg class="hv-svg" viewBox="0 0 420 190" role="img" aria-label="Stylized robot route on the competition field">
+        <rect width="420" height="190" fill="#1D3324"></rect>
+        <path d="M0 142 Q 110 116 175 150 T 420 128 V190 H0Z" fill="#2A5B72" opacity=".75"></path>
+        <path d="M0 190 A82 82 0 0 0 82 108 L0 108Z" fill="#FFFFFF" opacity=".16"></path>
+        <circle cx="152" cy="54" r="14" fill="#FFFFFF" stroke="#15211B" stroke-width="3"></circle>
+        <text x="152" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="#15211B" font-family="Bricolage Grotesque,sans-serif">04</text>
+        <circle cx="290" cy="70" r="14" fill="#FFFFFF" stroke="#FFD21F" stroke-width="3"></circle>
+        <text x="290" y="74" text-anchor="middle" font-size="11" font-weight="800" fill="#15211B" font-family="Bricolage Grotesque,sans-serif">09</text>
+        <circle cx="364" cy="118" r="14" fill="#FFFFFF" stroke="#15211B" stroke-width="3"></circle>
+        <text x="364" y="122" text-anchor="middle" font-size="11" font-weight="800" fill="#15211B" font-family="Bricolage Grotesque,sans-serif">13</text>
+        <path d="M46 150 C 90 115, 118 68, 178 66 S 265 88, 326 84" fill="none" stroke="#15211B" stroke-width="9" stroke-linecap="round"></path>
+        <path d="M46 150 C 90 115, 118 68, 178 66 S 265 88, 326 84" fill="none" stroke="#FFD21F" stroke-width="4.5" stroke-linecap="round"></path>
+        <path d="M318 74 L340 84 L318 94Z" fill="#FFD21F" stroke="#15211B" stroke-width="2"></path>
+        <g transform="translate(46,150) rotate(-38)">
+          <rect x="-18" y="-13" width="36" height="26" rx="5" fill="#0E1411" stroke="#FFD21F" stroke-width="2.5"></rect>
+          <polygon points="14,0 2,-7 2,7" fill="#FFD21F"></polygon>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- FOR EVERYONE -->
+  <section id="for-everyone">
+    <div class="sec-head">
+      <div>
+        <h3 data-i18n="whoTitle">A welcoming starting point for everyone</h3>
+        <p data-i18n="whoSub">No complicated setup, no separate IDE required. Open one page in Chrome or Edge and pick the workflow that matches your comfort level.</p>
+      </div>
+    </div>
+    <div class="audience">
+      <article class="aud-card">
+        <div class="aud-ico" aria-hidden="true">🧩</div>
+        <h4 data-i18n="aud1t">First-time builders</h4>
+        <p data-i18n="aud1p">Start with familiar drag-and-drop Blocks (like SPIKE). Snap moves, lights, sounds, and sensors together while watching real Python code form side by side.</p>
+      </article>
+      <article class="aud-card">
+        <div class="aud-ico" aria-hidden="true">🧭</div>
+        <h4 data-i18n="aud2t">Mission planners &amp; drivers</h4>
+        <p data-i18n="aud2p">Use Path Studio to click points on the BIOGLOW mat, bend smooth Bézier curves around models, trigger attachment motors, and animate every run before touching the table.</p>
+      </article>
+      <article class="aud-card">
+        <div class="aud-ico" aria-hidden="true">🏆</div>
+        <h4 data-i18n="aud3t">Competition teams &amp; coaches</h4>
+        <p data-i18n="aud3p">Calibrate wheel size, axle track, and gyro accuracy with zero manual code edits, track your 2:30 match timeline, and replay real hub telemetry after every test.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE LEARNING EXPLORER -->
+  <section id="learn">
+    <div class="sec-head">
+      <div>
+        <h3 data-i18n="learnTitle">On this site, you can learn…</h3>
+        <p data-i18n="learnSub">Click any topic below to see what skills you build and how MissionLab teaches it step by step.</p>
+      </div>
+    </div>
+    <div class="explorer">
+      <div class="topic-list" role="tablist" aria-label="Learning topics" id="topicList"></div>
+      <div class="topic-stage" role="tabpanel" id="topicStage"></div>
+    </div>
+  </section>
+
+  <!-- COMPLETE TOOLKIT OVERVIEW -->
+  <section id="toolkit">
+    <div class="sec-head">
+      <div>
+        <h3 data-i18n="kitTitle">Everything inside one single-page workspace</h3>
+        <p data-i18n="kitSub">Every feature inside MissionLab works together—from drawing your first arrow to celebrating match-day milestones.</p>
+      </div>
+    </div>
+    <div class="pillars">
+      <article class="pillar">
+        <span class="num">01 · BLOCKS</span>
+        <h4 data-i18n="p1t">10 Block Categories → Python</h4>
+        <p data-i18n="p1p">Events, Motors, Movement, LQR, Light, Sound, Sensors, Control, Operators, and Variables.</p>
+        <ul>
+          <li data-i18n="p1a">Preview block paths in Path Studio</li>
+          <li data-i18n="p1b">Convert Path Studio runs back into blocks</li>
+          <li data-i18n="p1c">Hub error tracebacks highlight the exact block</li>
+        </ul>
+      </article>
+      <article class="pillar">
+        <span class="num">02 · PATH STUDIO</span>
+        <h4 data-i18n="p2t">BIOGLOW Field &amp; 3D View</h4>
+        <p data-i18n="p2p">Plan multi-run missions on the 2362 × 1143 mm field mat with M01–M15 markers and selectable docks.</p>
+        <ul>
+          <li data-i18n="p2a">Straight segments, arcs &amp; Bézier curves</li>
+          <li data-i18n="p2b">Spin turns vs. single-wheel pivot turns</li>
+          <li data-i18n="p2c">Tiltable 3D view &amp; ghost overlay of other runs</li>
+        </ul>
+      </article>
+      <article class="pillar">
+        <span class="num">03 · ROBOT LAB</span>
+        <h4 data-i18n="p3t">Calibration &amp; LQR Control</h4>
+        <p data-i18n="p3p">Guided Robot Check &amp; Step-by-Step Tuning fill in settings automatically from real tests.</p>
+        <ul>
+          <li data-i18n="p3a">Auto-detect hub orientation &amp; drive ports</li>
+          <li data-i18n="p3b">Measure wheel distance, gear ratio &amp; gyro drift</li>
+          <li data-i18n="p3c">Simulate 90°/180° turns &amp; straight heading stability</li>
+        </ul>
+      </article>
+      <article class="pillar">
+        <span class="num">04 · BLUETOOTH HUB</span>
+        <h4 data-i18n="p4t">Offline Compiler &amp; Hub Menu</h4>
+        <p data-i18n="p4p">Built-in Pybricks mpy-cross v6 compiler uploads all runs into one menu on your SPIKE Prime hub.</p>
+        <ul>
+          <li data-i18n="p4a">Run directly from Chrome/Edge over Web Bluetooth</li>
+          <li data-i18n="p4b">Pick runs on the hub with Left / Right / Bluetooth</li>
+          <li data-i18n="p4c">Live battery % &amp; plain-language console alerts</li>
+        </ul>
+      </article>
+      <article class="pillar">
+        <span class="num">05 · TEAM TOOLS</span>
+        <h4 data-i18n="p5t">Score, Match Day &amp; Replay</h4>
+        <p data-i18n="p5p">Built-in competition toolkit for planning points, pacing 2:30 matches, and inspecting real runs.</p>
+        <ul>
+          <li data-i18n="p5a">BIOGLOW score planner &amp; pts/sec breakdown</li>
+          <li data-i18n="p5b">Full-screen Match-day timer &amp; run checklists</li>
+          <li data-i18n="p5c">Rebuild real paths &amp; speed graphs from hub logs</li>
+        </ul>
+      </article>
+      <article class="pillar">
+        <span class="num">06 · COLLABORATION</span>
+        <h4 data-i18n="p6t">Profiles, History, QR &amp; Support</h4>
+        <p data-i18n="p6p">Keep your team organized across robots, versions, and languages without losing work.</p>
+        <ul>
+          <li data-i18n="p6a">Save robot profiles &amp; compare version diffs</li>
+          <li data-i18n="p6b">Share entire projects via compressed link or QR code</li>
+          <li data-i18n="p6c">15 achievements &amp; built-in Tech Support chat</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- 5-MINUTE QUICK START -->
+  <section id="roadmap">
+    <div class="sec-head">
+      <div>
+        <h3 data-i18n="roadTitle">Your first 5 minutes on MissionLab</h3>
+        <p data-i18n="roadSub">Follow these five steps the first time you open the app.</p>
+      </div>
+    </div>
+    <div class="roadmap">
+      <div class="step-card">
+        <span class="step-num">1</span>
+        <h4 data-i18n="r1t">Choose a mode</h4>
+        <p data-i18n="r1p">Pick Blocks for visual coding or Path Studio to draw routes directly on the field mat. You can switch anytime.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">2</span>
+        <h4 data-i18n="r2t">Map your ports</h4>
+        <p data-i18n="r2p">Open the Robot tab to assign Left drive, Right drive, Attachment motors, and sensors—or let Robot Check detect them.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">3</span>
+        <h4 data-i18n="r3t">Calibrate once</h4>
+        <p data-i18n="r3p">Run the quick checks for hub orientation, 500 mm distance, and 4-turn gyro accuracy so every turn lands cleanly.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">4</span>
+        <h4 data-i18n="r4t">Preview &amp; upload</h4>
+        <p data-i18n="r4p">Press Play to animate on screen, then connect your Pybricks hub via Bluetooth to upload and test on the real table.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">5</span>
+        <h4 data-i18n="r5t">Review &amp; compete</h4>
+        <p data-i18n="r5p">Compare your real run replay against the plan, check your 2:30 timeline in Team tools, and launch Match-day mode.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-band">
+    <div>
+      <h3 data-i18n="ctaBandT">Ready to build your first run?</h3>
+      <p data-i18n="ctaBandP">Your projects, robot profiles, and achievements are saved automatically in your browser—and work offline whenever you need them.</p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn primary" href="#learn" data-i18n="ctaBandBtn">Review learning topics ↑</a>
+    </div>
+  </section>
+
+  <p class="foot-note" data-i18n="footNote">MissionLab Welcome Guide · Designed to match MissionLab’s light &amp; dark themes and 6-language interface.</p>
+</div>
+
+</div>
+
+</body></html>
